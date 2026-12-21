@@ -1,0 +1,40 @@
+# Sportsy
+
+SaaS for sport venues. Businesses pay a registration fee to list their venues (indoor halls and outdoor grounds). Customers search by area and category and book time slots.
+
+Read `STATUS.md` first for what is done and what is next. Update it at the end of every step.
+
+## Working rules (from the owner, Hammad)
+- Keep replies very short. Give long explanations only when asked.
+- Everything must run on free tiers. Warn before anything that costs money.
+- Preserve existing UI and architecture. Do not rewrite working code.
+- Ask before steps that reach other people or cannot be undone.
+
+## Stack (decided)
+- TypeScript everywhere, one GitHub repo.
+- React for dashboards and interactive UI.
+- Hono on Cloudflare Workers as the server and API. It also renders public pages (search, venue listings) on the server for SEO.
+- Postgres on Neon, one shared database for all tenants. Every venue-scoped table has `business_id`. Use Neon's serverless driver (no Hyperdrive).
+- Cloudflare R2 for photos. Cloudflare KV only for the subdomain-to-business lookup cache.
+- Auth: Better Auth with email and password plus email verification, stored in Neon. Roles: customer, business owner, staff, admin. Phone OTP and Google login come later.
+- Deploy: GitHub to Cloudflare, automatic on push to `main`, preview per pull request.
+- Drizzle as the ORM and migration tool.
+
+## Architecture rules
+- Tenancy: each business gets `<name>.<domain>`. The Worker reads the subdomain, finds the business, and scopes every query to it. Reserved names: www, admin, dashboard, api.
+- Free-plan limits to respect: Workers 100,000 requests/day and 10 ms CPU per request; Neon 1 GB storage; KV 1,000 writes/day. Keep server work light, serve static assets where possible.
+- Double booking is prevented in the database (exclusion constraint on unit plus time range), not only in app code. A booking starts as a short hold with an expiry.
+- Payments sit behind a small adapter so the gateway can be swapped. Provider is still undecided.
+
+## Product scope
+1. Website through subdomains
+2. Individual users
+3. Businesses (indoor venues and grounds)
+4. Search by area and category
+5. Slots, schedules and bookings
+6. Total bookings and monthly reports
+
+The full plan is in the Claude doc "Sportsy project plan".
+
+## Open questions
+Registration fee model, customer payment (online or at venue), launch city, domain name, payment gateway.
