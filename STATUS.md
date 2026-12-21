@@ -5,17 +5,18 @@ Last updated: 2026-12-21
 ## Done
 - Project plan written (Claude doc "Sportsy project plan").
 - Architecture and stack decided (see `CLAUDE.md`).
-- GitHub repo created and connected to Claude.
-- Handoff files added.
+- GitHub repo created and connected to Claude. Neon (project "Sportsy", Singapore) and Cloudflare connected to Claude with limited permissions.
+- workers.dev subdomain registered on Cloudflare: `sportsy` (app URL will be `sportsy.sportsy.workers.dev`).
+- Hello world Hono Worker written (`src/index.ts`), typechecks and bundles. No domain yet, so subdomain routing is only unit-level (`tenantFromHost`).
 
 ## Next
-1. Owner creates a Cloudflare account (free).
-2. Owner creates a Neon account (free) and a project named `sportsy`.
-3. Owner decides domain: own domain, or test first on workers.dev.
-4. Hello world: Hono Worker answering on the main domain and on any subdomain ("Hello from <subdomain>"), deployed from GitHub to Cloudflare.
-5. Connect Neon, add Drizzle and first migration.
-6. Auth (Better Auth).
-7. Implementation plan for venues, slots, search, bookings, reports.
+1. Connect the GitHub repo to Cloudflare Workers Builds (dashboard: Workers & Pages > Create > Import a repository), so every push to `main` deploys.
+2. Verify the live URL.
+3. Connect Neon: Drizzle, first migration, `DATABASE_URL` as a Worker secret.
+4. Auth (Better Auth).
+5. Implementation plan for venues, slots, search, bookings, reports.
 
 ## Notes
-- Cloudflare R2 may ask for a payment card even on the free allowance. Not verified.
+- R2 permission not granted to the Cloudflare connector yet. Add it when photos are built.
+- No custom domain yet. Wildcard subdomain routing can only be tested once a domain is on Cloudflare.
+- Free-plan limits: see `CLAUDE.md`.
