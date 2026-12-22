@@ -13,7 +13,11 @@ export function tenantFromHost(host: string): string | null {
   return RESERVED.has(sub) ? null : sub;
 }
 
-const app = new Hono();
+const app = new Hono<{ Bindings: Env }>();
+
+export interface Env {
+  DATABASE_URL: string;
+}
 
 app.get("/", (c) => {
   const tenant = tenantFromHost(new URL(c.req.url).host);

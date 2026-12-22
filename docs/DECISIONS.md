@@ -16,3 +16,6 @@ Newest at the bottom. One line each: decision, then why.
 - Deploy: GitHub to Cloudflare Workers Builds, automatic on push to `main`. Connected 2026-12-21.
 - No custom domain yet; using workers.dev. Wildcard subdomain routing can only be tested once a domain is on Cloudflare.
 - Handoff: repo docs (`CLAUDE.md`, `STATUS.md`, `docs/`) let another Claude account continue.
+- First Drizzle schema is just `businesses` (uuid id, name, unique subdomain, status enum pending/active/suspended) in `src/db/schema.ts`; rest of domain tables come with auth and venues. Why: tenancy root first, keep the first migration small.
+- Drizzle driver: `drizzle-orm/neon-http` with `@neondatabase/serverless`, using the Neon pooled connection string stored only as the Worker secret `DATABASE_URL`. Why: HTTP fetch works on Workers free plan, no TCP sockets needed.
+- Migration tracking: apply schema changes with `npm run db:generate` then `npm run db:migrate` (drizzle-kit), never raw SQL. Why: keeps `drizzle.__drizzle_migrations` in sync for future migrations.
