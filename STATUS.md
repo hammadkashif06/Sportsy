@@ -15,6 +15,12 @@ Current focus: pitch prototype for venue owners. Scope and build order: `docs/PI
 - `DATABASE_URL` (Neon pooled connection string) set as a Worker secret on `sportsy`. Never stored in the repo.
 - Pitch step 1 done: schema for users/sessions (Better Auth tables, `user.role`), business_members, areas, categories, venues, venue_units, venue_photos (base64 in Neon), opening_hours, price_rules, bookings. Migration `0001` applied to Neon with exclusion constraint `bookings_no_overlap` (unit + time range, ignores cancelled) and `btree_gist`; tested: overlap rejected, back-to-back allowed. Demo data confirmed: Karachi, cricket (indoor and ground).
 
+## In progress
+Nothing half-done. Next session starts step 2 (Google sign-in) from scratch:
+1. Ask Hammad to create Google OAuth credentials (Google Cloud Console > APIs & Services > OAuth consent screen, then Credentials > OAuth client ID, type Web). Authorized redirect URI: `https://sportsy.sportsy.workers.dev/api/auth/callback/google`. Guide him one step at a time.
+2. He gives the client id and secret; set them as Worker secrets `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, plus `BETTER_AUTH_SECRET` (random) and `BETTER_AUTH_URL`. Never commit them.
+3. Add Better Auth (Drizzle adapter, tables already exist in the schema), mount at `/api/auth/*` in `src/index.ts`, role (customer or owner) chosen at signup.
+
 ## Next
 Step 2: Google sign-in with Better Auth (owner must create Google OAuth credentials; I will guide). Then follow `docs/PITCH.md` steps 3-7. Seed data (areas, cricket category, demo venues) comes in step 5.
 
