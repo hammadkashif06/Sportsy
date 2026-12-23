@@ -38,7 +38,7 @@ Confirmed 2026-12-23: Karachi, cricket only (indoor halls and outdoor grounds).
 
 ## Build order (tick when done and update STATUS.md)
 - [x] 1. Schema (done 2026-12-23, migration `0001_nifty_multiple_man`): areas, categories, venues, venue photos, opening hours and price rules, bookings (with exclusion constraint), users and business_members. Migration via drizzle-kit.
-- [ ] 2. Auth: Better Auth with Google, role chosen at signup.
+- [x] 2. Auth (done 2026-12-24, tested live by Hammad): Better Auth with Google, role chosen at signup.
 - [ ] 3. Owner venue setup with photo upload and public venue page at `/v/<slug>`.
 - [ ] 4. Slot grid and booking flow.
 - [ ] 5. Search page with filters and seed data.

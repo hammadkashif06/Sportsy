@@ -16,13 +16,11 @@ Current focus: pitch prototype for venue owners. Scope and build order: `docs/PI
 - Pitch step 1 done: schema for users/sessions (Better Auth tables, `user.role`), business_members, areas, categories, venues, venue_units, venue_photos (base64 in Neon), opening_hours, price_rules, bookings. Migration `0001` applied to Neon with exclusion constraint `bookings_no_overlap` (unit + time range, ignores cancelled) and `btree_gist`; tested: overlap rejected, back-to-back allowed. Demo data confirmed: Karachi, cricket (indoor and ground).
 
 ## In progress
-Step 2 code is written and pushed (`src/auth.ts`, routes `/api/auth/*`, `/signin`, `/me` in `src/index.ts`; `nodejs_compat` flag added). Not yet tested live. Still needed:
-1. Hammad creates Google OAuth credentials (Google Cloud Console > OAuth consent screen, then Credentials > OAuth client ID, Web). Redirect URI: `https://sportsy.sportsy.workers.dev/api/auth/callback/google`.
-2. Set Worker secrets `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_SECRET` (random), `BETTER_AUTH_URL` (`https://sportsy.sportsy.workers.dev`). Never commit them.
-3. Test: open `/signin`, pick a role, sign in with Google, `/me` must show the chosen role. Then tick step 2 in `docs/PITCH.md`.
+Nothing half-done. Step 3 (owner venue setup and `/v/<slug>` page) not started.
+- Pitch step 2 done: Google sign-in works live (`/signin`, `/me`), role chosen at signup. Worker secrets set: DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Google app should be published (not Testing) before pitching to outside owners.
 
 ## Next
-Step 2: Google sign-in with Better Auth (owner must create Google OAuth credentials; I will guide). Then follow `docs/PITCH.md` steps 3-7. Seed data (areas, cricket category, demo venues) comes in step 5.
+Step 3 onwards in `docs/PITCH.md` (steps 3-7). Seed data (areas, cricket category, demo venues) comes in step 5.
 
 ## Notes
 - Migrations: the sandbox cannot reach Neon directly (drizzle-kit migrate hangs). Apply via the Neon MCP `run_sql_transaction` with the generated SQL, then insert the file's sha256 and journal `when` into `drizzle.__drizzle_migrations` so drizzle stays in sync. Locally with network access, `DATABASE_URL=... npm run db:migrate` works.
