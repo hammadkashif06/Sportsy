@@ -34,10 +34,10 @@ Payment deadline and automatic slot release, "my bookings" page, admin screen, r
 - Roles: user has a platform role (customer, admin); `business_members` links an owner to a business.
 
 ## Demo data
-Assumed (change if wrong): Karachi, sports futsal, cricket, badminton, padel. City and sports not yet confirmed by the owner.
+Confirmed 2026-12-23: Karachi, cricket only (indoor halls and outdoor grounds).
 
 ## Build order (tick when done and update STATUS.md)
-- [ ] 1. Schema: areas, categories, venues, venue photos, opening hours and price rules, bookings (with exclusion constraint), users and business_members. Migration via drizzle-kit.
+- [x] 1. Schema (done 2026-12-23, migration `0001_nifty_multiple_man`): areas, categories, venues, venue photos, opening hours and price rules, bookings (with exclusion constraint), users and business_members. Migration via drizzle-kit.
 - [ ] 2. Auth: Better Auth with Google, role chosen at signup.
 - [ ] 3. Owner venue setup with photo upload and public venue page at `/v/<slug>`.
 - [ ] 4. Slot grid and booking flow.
@@ -47,4 +47,3 @@ Assumed (change if wrong): Karachi, sports futsal, cricket, badminton, padel. Ci
 
 ## Needs from the owner
 - Google OAuth credentials (guided when we reach step 2).
-- Confirm city and sports for demo data.

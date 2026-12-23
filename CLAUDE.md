@@ -39,7 +39,7 @@ Read `STATUS.md` first for what is done and what is next, then `docs/PITCH.md` (
 The condensed plan is in `docs/PLAN.md`; agreed features and their phases are in `docs/FEATURES.md`. Keep all docs in `docs/` up to date.
 
 ## Open questions
-Registration fee model, launch city and demo sports (assumed Karachi; futsal, cricket, badminton, padel), domain (owner will buy later).
+Registration fee model, domain (owner will buy later).
 
 ## Keeping docs current
 Whenever you decide, build, change or drop something, update the matching file in `docs/` and `STATUS.md` in the same commit, without being asked.

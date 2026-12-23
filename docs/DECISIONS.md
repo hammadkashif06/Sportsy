@@ -24,3 +24,10 @@ Newest at the bottom. One line each: decision, then why.
 - Auth for now: Google sign-in only, two roles chosen at signup (customer or venue owner); platform role plus a business_members table. Email and password later when a domain and email sender exist. Why: no email sending or password hashing needed on the free plan.
 - Pitch scope agreed 2026-12-23 (details in docs/PITCH.md): audience is venue owners only; customer side only needs real booking; photos stored in Neon for now, R2 after the pitch (venues will be re-entered); no domain yet, venue pages at /v/<slug>, real subdomains once a domain is bought (owner will buy later); phone-first.
 - Dropped for the pitch: payment deadline and auto release, my bookings, admin screen, registration fee page, staff roles, reports, email/SMS.
+
+## 2026-12-23 Schema for the pitch
+- Demo city and sport confirmed: Karachi, cricket only (indoor and ground). `categories` table is kept so more sports can be added.
+- Bookable `venue_units` (pitch/hall) per venue; double booking prevented per unit by exclusion constraint `bookings_no_overlap`. Owner-blocked slots are bookings with status `blocked` and no customer.
+- Better Auth tables (`user`, `session`, `account`, `verification`) defined in Drizzle now; `user.role` is customer, owner or admin.
+- Photos as base64 text in `venue_photos` (simpler than bytea; fine for the pitch).
+- Hold/expiry statuses left out until the payment-deadline feature (phase 1).

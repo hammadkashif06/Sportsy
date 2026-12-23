@@ -52,4 +52,4 @@ Customers pay the venue directly; Sportsy earns only the registration fee. A slo
 States: held, awaiting payment, confirmed, expired. Each venue sets its own payment deadline and cancellation window. Later upgrades: proof upload, advance deposits, the venue's own gateway account.
 
 ## Pitch decisions
-Agreed 2026-12-23, details in `PITCH.md`: audience is venue owners only; Google sign-in with two roles; photos stored in the database for now; no domain yet, so venue pages at `/v/name`; phone-first; payment deadline, my bookings, admin screen and registration fee are dropped for the pitch. City and sports for demo data are assumed (Karachi; futsal, cricket, badminton, padel) until confirmed.
+Agreed 2026-12-23, details in `PITCH.md`: audience is venue owners only; Google sign-in with two roles; photos stored in the database for now; no domain yet, so venue pages at `/v/name`; phone-first; payment deadline, my bookings, admin screen and registration fee are dropped for the pitch. Demo data confirmed: Karachi, cricket only (indoor and ground).
