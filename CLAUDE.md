@@ -2,7 +2,7 @@
 
 SaaS for sport venues. Businesses pay a registration fee to list their venues (indoor halls and outdoor grounds). Customers search by area and category and book time slots.
 
-Read `STATUS.md` first for what is done and what is next, then `docs/HANDOFF.md`, `docs/DECISIONS.md`, `docs/PLAN.md`, `docs/FEATURES.md`. Another Claude account may continue this work at any time: commit and push after every step, and update `STATUS.md` (including an "In progress" note if you stop mid-step).
+Read `STATUS.md` first for what is done and what is next, then `docs/PITCH.md` (current focus), `docs/HANDOFF.md`, `docs/DECISIONS.md`, `docs/PLAN.md`, `docs/FEATURES.md`. Another Claude account may continue this work at any time: commit and push after every step, and update `STATUS.md` (including an "In progress" note if you stop mid-step).
 
 ## Working rules (from the owner, Hammad)
 - Keep replies very short. Give long explanations only when asked.
@@ -16,7 +16,7 @@ Read `STATUS.md` first for what is done and what is next, then `docs/HANDOFF.md`
 - Hono on Cloudflare Workers as the server and API. It also renders public pages (search, venue listings) on the server for SEO.
 - Postgres on Neon, one shared database for all tenants. Every venue-scoped table has `business_id`. Use Neon's serverless driver (no Hyperdrive).
 - Cloudflare R2 for photos. Cloudflare KV only for the subdomain-to-business lookup cache.
-- Auth: Better Auth with email and password plus email verification, stored in Neon. Roles: customer, business owner, staff, admin. Phone OTP and Google login come later.
+- Auth: Better Auth stored in Neon. For the pitch: Google sign-in only, two roles (customer, venue owner). Email and password, phone OTP and staff roles come later.
 - Deploy: GitHub to Cloudflare, automatic on push to `main`, preview per pull request.
 - Drizzle as the ORM and migration tool.
 
@@ -24,7 +24,9 @@ Read `STATUS.md` first for what is done and what is next, then `docs/HANDOFF.md`
 - Tenancy: each business gets `<name>.<domain>`. The Worker reads the subdomain, finds the business, and scopes every query to it. Reserved names: www, admin, dashboard, api.
 - Free-plan limits to respect: Workers 100,000 requests/day and 10 ms CPU per request; Neon 1 GB storage; KV 1,000 writes/day. Keep server work light, serve static assets where possible.
 - Double booking is prevented in the database (exclusion constraint on unit plus time range), not only in app code. A booking starts as a short hold with an expiry.
-- Payments sit behind a small adapter so the gateway can be swapped. Provider is still undecided.
+- Payments: customers pay the venue directly; owner marks "payment received" to confirm a booking. Gateway payments are a later upgrade behind an adapter.
+- Photos: stored in Neon for the pitch (resized in the browser); move to R2 later.
+- Venue pages are at `/v/<slug>` until a domain exists.
 
 ## Product scope
 1. Website through subdomains
@@ -37,4 +39,7 @@ Read `STATUS.md` first for what is done and what is next, then `docs/HANDOFF.md`
 The condensed plan is in `docs/PLAN.md`; agreed features and their phases are in `docs/FEATURES.md`. Keep all docs in `docs/` up to date.
 
 ## Open questions
-Registration fee model, customer payment (online or at venue), launch city, domain name, payment gateway.
+Registration fee model, launch city and demo sports (assumed Karachi; futsal, cricket, badminton, padel), domain (owner will buy later).
+
+## Keeping docs current
+Whenever you decide, build, change or drop something, update the matching file in `docs/` and `STATUS.md` in the same commit, without being asked.

@@ -1,5 +1,7 @@
 # Sportsy plan (condensed)
 
+Current focus: the pitch prototype, see `PITCH.md` (scope and build order) and `FEATURES.md` (all features by phase).
+
 SaaS for sport venues. Businesses pay to register; customers find venues by area and category and book slots.
 
 ## Roles
@@ -31,4 +33,4 @@ Business: booking summary (day/week/month), monthly report (bookings, revenue, c
 3. Growth: online booking payments, near me and map search, reviews, promotions.
 
 ## Open questions
-Fee model and amount, customer payment online or at venue, launch city, domain, payment gateway, assumed customers pay at the venue.
+Fee model and amount, launch city, domain (to buy later), payment gateway. Decided: customers pay the venue directly and the owner confirms payment.

@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-23
 
+Current focus: pitch prototype for venue owners. Scope and build order: `docs/PITCH.md`.
+
 ## Done
 - Project plan written (Claude doc "Sportsy project plan").
 - Architecture and stack decided (see `CLAUDE.md`).
@@ -13,8 +15,7 @@ Last updated: 2026-12-23
 - `DATABASE_URL` (Neon pooled connection string) set as a Worker secret on `sportsy`. Never stored in the repo.
 
 ## Next
-1. Auth (Better Auth) on top of the Drizzle db client: user/session/account/verification tables, roles (customer, business owner, staff, admin), email + password with verification.
-2. Implementation plan for venues, slots, search, bookings, reports.
+Follow the build order in `docs/PITCH.md`. Start with step 1 (schema and migration), then step 2 (Google auth; owner needs to create Google OAuth credentials).
 
 ## Notes
 - Schema changes: edit `src/db/schema.ts`, then `npm run db:generate`, then `DATABASE_URL=<neon pooled url> npm run db:migrate`.
