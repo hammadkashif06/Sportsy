@@ -34,3 +34,7 @@ Newest at the bottom. One line each: decision, then why.
 
 ## 2026-12-23 Auth implementation
 - Better Auth in the Worker (`src/auth.ts`), Drizzle adapter on Neon. Role chosen on `/signin` via cookie `sportsy_role`, applied only at first account creation by a `user.create.before` hook; admin cannot be self-assigned. `nodejs_compat` enabled in `wrangler.toml` (free).
+
+## 2026-12-24 Step 3 approach
+- Owner form and public venue page are server-rendered by Hono (plain HTML strings in `src/routes/`, helpers in `src/ui.ts`), with a small inline script for photo resizing. React is kept for the interactive dashboard and slot grid (steps 4 and 6). Easy to swap later.
+- One business per owner for now (created with the first venue; subdomain = slug of the venue name). Opening hours are the same all week in the form (stored per weekday); one price per slot (stored as a price rule).

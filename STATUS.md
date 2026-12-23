@@ -16,8 +16,7 @@ Current focus: pitch prototype for venue owners. Scope and build order: `docs/PI
 - Pitch step 1 done: schema for users/sessions (Better Auth tables, `user.role`), business_members, areas, categories, venues, venue_units, venue_photos (base64 in Neon), opening_hours, price_rules, bookings. Migration `0001` applied to Neon with exclusion constraint `bookings_no_overlap` (unit + time range, ignores cancelled) and `btree_gist`; tested: overlap rejected, back-to-back allowed. Demo data confirmed: Karachi, cricket (indoor and ground).
 
 ## In progress
-Nothing half-done. Step 3 (owner venue setup and `/v/<slug>` page) not started.
-- Pitch step 2 done: Google sign-in works live (`/signin`, `/me`), role chosen at signup. Worker secrets set: DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Google app should be published (not Testing) before pitching to outside owners.
+Step 3 code pushed, awaiting Hammad's live test: `/owner` (list), `/owner/venues/new` (form with browser-resized photos), `POST /owner/venues`, public page `/v/<slug>`, photos at `/photos/<id>`. Areas (10 Karachi areas) and category `cricket` seeded (`db/seed-lookups.sql`). Public page shows a placeholder where the slot grid goes (step 4). Tick step 3 in `docs/PITCH.md` after the live test.
 
 ## Next
 Step 3 onwards in `docs/PITCH.md` (steps 3-7). Seed data (areas, cricket category, demo venues) comes in step 5.

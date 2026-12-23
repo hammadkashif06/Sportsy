@@ -1,5 +1,7 @@
 import { Hono } from "hono";
 import { createAuth } from "./auth";
+import { owner } from "./routes/owner";
+import { pub } from "./routes/public";
 
 const RESERVED = new Set(["www", "admin", "dashboard", "api"]);
 
@@ -58,7 +60,10 @@ app.get("/me", async (c) => {
   const s = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
   if (!s) return c.redirect("/signin");
   const u = s.user as { name: string; email: string; role?: string };
-  return c.html(page(`<h1>Hi ${u.name}</h1><p>${u.email}</p><p>Role: <b>${u.role}</b></p>`));
+  return c.html(page(`<h1>Hi ${u.name}</h1><p>${u.email}</p><p>Role: <b>${u.role}</b></p>${u.role === "owner" ? `<p><a href="/owner">Go to your venues</a></p>` : ""}`));
 });
+
+app.route("/", owner);
+app.route("/", pub);
 
 export default app;
