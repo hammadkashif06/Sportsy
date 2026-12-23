@@ -31,3 +31,6 @@ Newest at the bottom. One line each: decision, then why.
 - Better Auth tables (`user`, `session`, `account`, `verification`) defined in Drizzle now; `user.role` is customer, owner or admin.
 - Photos as base64 text in `venue_photos` (simpler than bytea; fine for the pitch).
 - Hold/expiry statuses left out until the payment-deadline feature (phase 1).
+
+## 2026-12-23 Auth implementation
+- Better Auth in the Worker (`src/auth.ts`), Drizzle adapter on Neon. Role chosen on `/signin` via cookie `sportsy_role`, applied only at first account creation by a `user.create.before` hook; admin cannot be self-assigned. `nodejs_compat` enabled in `wrangler.toml` (free).
