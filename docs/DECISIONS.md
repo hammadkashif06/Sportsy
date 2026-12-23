@@ -13,7 +13,7 @@ Newest at the bottom. One line each: decision, then why.
 - KV only for the subdomain-to-business cache (free 1,000 writes/day).
 - Drizzle as ORM and migration tool.
 - Payments behind an adapter; gateway undecided (depends on country).
-- Deploy target: GitHub to Cloudflare Workers Builds, automatic on push to `main`. NOT actually connected yet (checked 2026-12-23: Cloudflare builds API shows no builds for `sportsy`; last deploys came from wrangler/API). Needs a dashboard connect or a GitHub Actions workflow with a Cloudflare API token.
+- Deploy: GitHub to Cloudflare Workers Builds, automatic on push to `main`. Connected and working (verified 2026-12-23: trigger on repo Sportsy/main, three successful builds). An earlier note saying it was not connected was wrong.
 - No custom domain yet; using workers.dev. Wildcard subdomain routing can only be tested once a domain is on Cloudflare.
 - Handoff: repo docs (`CLAUDE.md`, `STATUS.md`, `docs/`) let another Claude account continue.
 - First Drizzle schema is just `businesses` (uuid id, name, unique subdomain, status enum pending/active/suspended) in `src/db/schema.ts`; rest of domain tables come with auth and venues. Why: tenancy root first, keep the first migration small.

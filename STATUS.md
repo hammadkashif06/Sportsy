@@ -9,12 +9,12 @@ Last updated: 2026-12-23
 - workers.dev subdomain registered on Cloudflare: `sportsy` (app URL will be `sportsy.sportsy.workers.dev`).
 - Hello world Hono Worker written (`src/index.ts`), typechecks and bundles. No domain yet, so subdomain routing is only unit-level (`tenantFromHost`).
 - Drizzle + Neon serverless driver wired: `src/db/schema.ts`, `src/db/client.ts`, `drizzle.config.ts`. First migration `drizzle/0000_init.sql` applied to Neon production branch (`businesses` table, `business_status` enum, `drizzle.__drizzle_migrations`). Verified with a live query.
+- Workers Builds IS connected (verified 2026-12-23 via Cloudflare builds API: trigger repo `Sportsy`, branch `main`; builds for commits b652596, 01d0ebb, 0fd6025 all succeeded). Every push to `main` deploys.
 - `DATABASE_URL` (Neon pooled connection string) set as a Worker secret on `sportsy`. Never stored in the repo.
 
 ## Next
-1. Connect the GitHub repo to Cloudflare Workers Builds (dashboard: Workers & Pages > Create > Import a repository), so every push to `main` deploys. (Still not connected: last deploys came from the wrangler CLI.)
-2. Auth (Better Auth) on top of the Drizzle db client: user/session/account/verification tables, roles (customer, business owner, staff, admin), email + password with verification.
-3. Implementation plan for venues, slots, search, bookings, reports.
+1. Auth (Better Auth) on top of the Drizzle db client: user/session/account/verification tables, roles (customer, business owner, staff, admin), email + password with verification.
+2. Implementation plan for venues, slots, search, bookings, reports.
 
 ## Notes
 - Schema changes: edit `src/db/schema.ts`, then `npm run db:generate`, then `DATABASE_URL=<neon pooled url> npm run db:migrate`.
