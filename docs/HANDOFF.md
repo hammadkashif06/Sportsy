@@ -27,3 +27,7 @@ Push to `main` on GitHub. Cloudflare Workers Builds deploys automatically. Do no
 ## Docs rule
 All project docs live in this repo (`docs/`). They are the source of truth, because other Claude accounts cannot see Claude docs from this account. Whenever a feature, decision or plan changes, update the matching file in `docs/` in the same commit. Any copies elsewhere (Claude docs) are secondary.
 Update docs proactively: after every decision, feature change or finished step, edit the relevant docs and `STATUS.md` without waiting to be told. The owner should never have to ask for docs to be updated.
+
+## Secrets (owner decision 2026-12-24)
+- Hammad will remove the Cloudflare secrets/Workers-write permission from Claude. After that, Claude cannot set or read Worker secrets or check builds via the API. Ask Hammad to add any new secret in the Cloudflare dashboard (Workers & Pages > sportsy > Settings > Variables and Secrets) and name it exactly. Deploys still happen on push to `main`.
+- Hammad also plans to reset the Neon `neondb_owner` password and update `DATABASE_URL` himself. Never ask for or print secret values.
