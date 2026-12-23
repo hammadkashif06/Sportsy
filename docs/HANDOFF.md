@@ -3,7 +3,7 @@
 Claude sessions can hit usage limits. The owner (Hammad) may continue with another Claude account. The repo is the single source of truth: a new session must be able to pick up from here.
 
 ## Start here (new session checklist)
-1. Read `CLAUDE.md` (rules and stack), `STATUS.md` (done and next), `docs/DECISIONS.md` (why), `docs/PLAN.md` (product scope).
+1. Read `CLAUDE.md` (rules and stack), `STATUS.md` (done and next), `docs/DECISIONS.md` (why), `docs/PLAN.md` (product scope), `docs/FEATURES.md` (agreed features and phases).
 2. Check `git log --oneline -10` and `git status`. Continue from the first unchecked item under "Next" in `STATUS.md`.
 3. Check that the connectors work (see below). If one is missing, ask the owner to connect it.
 4. Keep replies very short. Do not redo decided things. Do not rewrite working code.
@@ -23,3 +23,6 @@ Push to `main` on GitHub. Cloudflare Workers Builds deploys automatically. Do no
 - Record every new decision in `docs/DECISIONS.md` with a one-line reason.
 - Never store secrets in the repo. Secrets (database URL, auth secret) go in Cloudflare Worker secrets only.
 - Ask the owner before anything that costs money, reaches other people, or cannot be undone.
+
+## Docs rule
+All project docs live in this repo (`docs/`). They are the source of truth, because other Claude accounts cannot see Claude docs from this account. Whenever a feature, decision or plan changes, update the matching file in `docs/` in the same commit. Any copies elsewhere (Claude docs) are secondary.

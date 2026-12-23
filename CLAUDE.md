@@ -2,7 +2,7 @@
 
 SaaS for sport venues. Businesses pay a registration fee to list their venues (indoor halls and outdoor grounds). Customers search by area and category and book time slots.
 
-Read `STATUS.md` first for what is done and what is next, then `docs/HANDOFF.md`, `docs/DECISIONS.md`, `docs/PLAN.md`. Another Claude account may continue this work at any time: commit and push after every step, and update `STATUS.md` (including an "In progress" note if you stop mid-step).
+Read `STATUS.md` first for what is done and what is next, then `docs/HANDOFF.md`, `docs/DECISIONS.md`, `docs/PLAN.md`, `docs/FEATURES.md`. Another Claude account may continue this work at any time: commit and push after every step, and update `STATUS.md` (including an "In progress" note if you stop mid-step).
 
 ## Working rules (from the owner, Hammad)
 - Keep replies very short. Give long explanations only when asked.
@@ -34,7 +34,7 @@ Read `STATUS.md` first for what is done and what is next, then `docs/HANDOFF.md`
 5. Slots, schedules and bookings
 6. Total bookings and monthly reports
 
-The condensed plan is in `docs/PLAN.md`.
+The condensed plan is in `docs/PLAN.md`; agreed features and their phases are in `docs/FEATURES.md`. Keep all docs in `docs/` up to date.
 
 ## Open questions
 Registration fee model, customer payment (online or at venue), launch city, domain name, payment gateway.
