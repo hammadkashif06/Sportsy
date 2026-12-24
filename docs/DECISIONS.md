@@ -41,4 +41,10 @@ Newest at the bottom. One line each: decision, then why.
 
 ## 2026-12-24 UI direction
 - Hammad wants Stitch to decide the visual design (no fixed colors), UI libraries used, and a light/dark theme switch.
-- Proposed (awaiting Hammad's OK): move interactive screens to React with Tailwind and shadcn/ui (free), built by Vite into static assets served by the Worker. Server-rendered pages stay for SEO until each screen is replaced. Not started.
+- Approved by Hammad 2026-12-24: move interactive screens to React with Tailwind and shadcn/ui (free), built by Vite into static assets served by the Worker. Server-rendered pages stay for SEO until each screen is replaced. Not started. Design is agreed: see `DESIGN.md`; all screens must be built according to it.
+
+## 2026-12-24 Design agreed
+- Light theme final (forest green and warm off-white, orange call-to-action). Dark theme neutral grey-black, green only as outline or tint, orange call-to-action. Same brand color family in both themes, theme toggle with a smooth fade.
+- Booking flow is three screens: venue page, month calendar with availability rings (people book months ahead), hours as rings grouped Night/Morning/Afternoon/Evening (no scrolling for 24-hour venues). Multi-hour booking is one booking row.
+- Rejected earlier options: green-tinted dark background, solid green buttons in dark, blue accent, 4-column chip grid, day-part tabs.
+- All screens in the app will be built according to these designs. Details and tokens: `docs/DESIGN.md`.

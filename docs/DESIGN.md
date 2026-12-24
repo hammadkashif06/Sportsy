@@ -1,5 +1,9 @@
 # Design (agreed by Hammad, 2026-12-24)
 
+**Rule: every screen in the app is built to match these screens (light and dark).** Do not invent a different look. New screens must reuse these tokens and the same style (rings, rounded cards, one orange call-to-action). Hammad approves new designs first, from Stitch or from Claude mockups.
+
+Source of the three reference screens (open `Venue`, `Date` and `Time` `.dc.html` for exact markup and colors): `docs/design/`.
+
 Visual reference (all three screens, light and dark): https://claude.ai/artifact/FYdBBX2BZhXahhDL2z6RTu (private to Hammad; if you cannot open it, use the tokens below).
 
 ## Principles
@@ -30,6 +34,6 @@ Radii: cards 16px, chips 12px, buttons 14px, round rings for dates and hours. Fo
 Hall or pitch choice: tabs on screen 2 or a first step on screen 3 (decide when building).
 
 ## Implementation notes
-- Planned: React + Tailwind + shadcn/ui (free), built by Vite into static assets served by the Worker. Awaiting Hammad's OK (see DECISIONS.md). Existing server-rendered pages stay until each screen is replaced.
+- Decided 2026-12-24 (Hammad said yes): React + Tailwind + shadcn/ui (free), built by Vite into static assets served by the Worker, with a light/dark toggle. Existing server-rendered pages stay until each screen is replaced.
 - Multi-hour booking is a single `bookings` row with `starts_at` and `ends_at`; the exclusion constraint still prevents overlap.
 - Stitch is used by Hammad for extra screens (prompt in `STITCH_PROMPTS.md`); adapt its output to these tokens.

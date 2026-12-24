@@ -28,6 +28,9 @@ Read `STATUS.md` first for what is done and what is next, then `docs/PITCH.md` (
 - Photos: stored in Neon for the pitch (resized in the browser); move to R2 later.
 - Venue pages are at `/v/<slug>` until a domain exists.
 
+## Design
+Every screen must match the agreed design (light and dark themes, booking flow with date rings and hour rings): see `docs/DESIGN.md` and the reference screens in `docs/design/`. UI stack for new screens: React + Tailwind + shadcn/ui, built with Vite, served by the Worker.
+
 ## Product scope
 1. Website through subdomains
 2. Individual users

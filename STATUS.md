@@ -20,9 +20,10 @@ Step 3 code pushed, awaiting Hammad's live test: `/owner` (list), `/owner/venues
 
 - UI: Hammad designs key screens in Stitch (single prompt in `docs/STITCH_PROMPTS.md`, 8 screens, each in light and dark, desktop and mobile). Claude builds logic with plain UI first, then wires each exported design in.
 
-- Design agreed (see `docs/DESIGN.md`): light and dark themes, 3-screen booking flow (venue page, date calendar with rings, hours rings). Visual reference: https://claude.ai/artifact/FYdBBX2BZhXahhDL2z6RTu. Not yet built in the app (current pages are plain HTML).
+- Design agreed (see `docs/DESIGN.md`): light and dark themes, 3-screen booking flow (venue page, date calendar with rings, hours rings). Visual reference: https://claude.ai/artifact/FYdBBX2BZhXahhDL2z6RTu. Not yet built in the app (current pages are plain HTML). Hammad approved React + Tailwind + shadcn/ui (2026-12-24). All screens will be built according to the design.
 
 ## Next
+Set up React + Tailwind + shadcn/ui (Vite build served by the Worker, light/dark toggle), then build the three booking screens to match `docs/DESIGN.md`, then pitch steps 4 to 6.
 Step 3 onwards in `docs/PITCH.md` (steps 3-7). Seed data (areas, cricket category, demo venues) comes in step 5.
 
 ## Notes
