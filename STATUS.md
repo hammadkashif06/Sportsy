@@ -24,7 +24,7 @@ Step 3 code pushed, awaiting Hammad's live test: `/owner` (list), `/owner/venues
 
 ## Next
 Set up React + Tailwind + shadcn/ui (Vite build served by the Worker, light/dark toggle), then build the three booking screens to match `docs/DESIGN.md`, then pitch steps 4 to 6.
-Step 3 onwards in `docs/PITCH.md` (steps 3-7). Seed data (areas, cricket category, demo venues) comes in step 5.
+Step 3 (owner setup and venue page) is built, pending Hammad's live test. Then `docs/PITCH.md` steps 4-7. Seed data (areas, cricket category, demo venues) comes in step 5.
 
 ## Notes
 - Migrations: the sandbox cannot reach Neon directly (drizzle-kit migrate hangs). Apply via the Neon MCP `run_sql_transaction` with the generated SQL, then insert the file's sha256 and journal `when` into `drizzle.__drizzle_migrations` so drizzle stays in sync. Locally with network access, `DATABASE_URL=... npm run db:migrate` works.
