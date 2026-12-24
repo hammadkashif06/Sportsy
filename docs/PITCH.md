@@ -36,6 +36,9 @@ Payment deadline and automatic slot release, "my bookings" page, admin screen, r
 ## Demo data
 Confirmed 2026-12-23: Karachi, cricket only (indoor halls and outdoor grounds).
 
+## Design
+Agreed look and booking flow: `DESIGN.md`. Steps 4 to 6 should follow it.
+
 ## Build order (tick when done and update STATUS.md)
 - [x] 1. Schema (done 2026-12-23, migration `0001_nifty_multiple_man`): areas, categories, venues, venue photos, opening hours and price rules, bookings (with exclusion constraint), users and business_members. Migration via drizzle-kit.
 - [x] 2. Auth (done 2026-12-24, tested live by Hammad): Better Auth with Google, role chosen at signup.

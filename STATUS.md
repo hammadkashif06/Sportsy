@@ -20,6 +20,8 @@ Step 3 code pushed, awaiting Hammad's live test: `/owner` (list), `/owner/venues
 
 - UI: Hammad designs key screens in Stitch (single prompt in `docs/STITCH_PROMPTS.md`, 8 screens, each in light and dark, desktop and mobile). Claude builds logic with plain UI first, then wires each exported design in.
 
+- Design agreed (see `docs/DESIGN.md`): light and dark themes, 3-screen booking flow (venue page, date calendar with rings, hours rings). Visual reference: https://claude.ai/artifact/FYdBBX2BZhXahhDL2z6RTu. Not yet built in the app (current pages are plain HTML).
+
 ## Next
 Step 3 onwards in `docs/PITCH.md` (steps 3-7). Seed data (areas, cricket category, demo venues) comes in step 5.
 
