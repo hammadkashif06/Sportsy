@@ -1,21 +1,18 @@
-# Stitch prompts (screens designed by Hammad in Stitch)
+# Stitch prompt (screens designed by Hammad in Stitch)
 
-Export each screen as HTML and give it to Claude to wire into the existing pages (`src/routes/`, `src/ui.ts`). Logic stays; only markup and styling change. Mobile first, phone width.
+Export each screen as HTML and give it to Claude to wire into the app. Logic stays; only markup and styling change. Stitch decides the visual design. Every screen is delivered four ways: light and dark, desktop and mobile.
 
-## Shared style (use for every screen)
-Sportsy: a mobile-first app for booking cricket venues in Karachi (indoor halls and outdoor grounds). Design it your own way: you choose colors, typography and layout. It must support both light and dark themes, with a theme toggle. Use realistic Karachi venue names and prices in PKR.
+## Prompt
+Design the screens for Sportsy, a website for booking cricket venues in Karachi (indoor halls and outdoor grounds). Customers search and book time slots; venue owners manage their venue and bookings. The visual design is entirely up to you.
 
-## 1. Landing
-Home screen: Sportsy logo, a headline about booking cricket indoors and grounds in Karachi, a search box (area, indoor or ground), featured venue cards, and a "List your venue" button for owners.
+For every screen below, create four versions: light mode and dark mode, each for desktop and for mobile. Use realistic Karachi venue names, areas and prices in PKR.
 
-## 2. Search results
-Search results with filters (area, indoor or ground, date and time, price) and venue cards showing photo, name, area, type, price per slot and next free time.
-
-## 3. Venue page
-Venue page: photo gallery, name, tags, price and hours, address and phone, how to pay, and a clear "Book a slot" section.
-
-## 4. Slot picker
-Slot picker on the venue page: date strip, pitch tabs, time slots as chips in free, booked and blocked states, a sticky "Book" bar with the selected slot and price.
-
-## 5. Owner dashboard
-Owner dashboard: today's bookings, total bookings and revenue, bookings awaiting payment with a "Payment received" button, and a quick way to block a slot.
+Screens:
+1. Landing: search by area and indoor or ground, featured venues, a way for owners to list their venue.
+2. Search results: filters for area, indoor or ground, date and time, price; venue cards with photo, name, area, type, price per slot, next free time.
+3. Venue page: photo gallery, name, tags, price, hours, address, phone, how to pay, and a booking section.
+4. Slot picker (part of the venue page): date selection, pitch selection, time slots in free, booked and blocked states, selected slot summary with price and a Book button.
+5. Booking confirmation: booking summary, "awaiting payment" status, payment instructions, venue contact.
+6. Owner dashboard: today's bookings, total bookings and revenue, bookings awaiting payment with a "Payment received" action, a way to block a slot.
+7. Owner venue setup form: venue details, hours, price, number of pitches, photo upload.
+8. Sign in: choose customer or venue owner, continue with Google.

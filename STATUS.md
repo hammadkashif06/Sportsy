@@ -18,7 +18,7 @@ Current focus: pitch prototype for venue owners. Scope and build order: `docs/PI
 ## In progress
 Step 3 code pushed, awaiting Hammad's live test: `/owner` (list), `/owner/venues/new` (form with browser-resized photos), `POST /owner/venues`, public page `/v/<slug>`, photos at `/photos/<id>`. Areas (10 Karachi areas) and category `cricket` seeded (`db/seed-lookups.sql`). Public page shows a placeholder where the slot grid goes (step 4). Tick step 3 in `docs/PITCH.md` after the live test.
 
-- UI: Hammad designs key screens in Stitch (prompts in `docs/STITCH_PROMPTS.md`: landing, search results, venue page, slot picker, owner dashboard). Claude builds logic with plain UI first, then wires each exported design in.
+- UI: Hammad designs key screens in Stitch (single prompt in `docs/STITCH_PROMPTS.md`, 8 screens, each in light and dark, desktop and mobile). Claude builds logic with plain UI first, then wires each exported design in.
 
 ## Next
 Step 3 onwards in `docs/PITCH.md` (steps 3-7). Seed data (areas, cricket category, demo venues) comes in step 5.
