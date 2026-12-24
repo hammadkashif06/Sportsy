@@ -3,7 +3,7 @@
 Export each screen as HTML and give it to Claude to wire into the existing pages (`src/routes/`, `src/ui.ts`). Logic stays; only markup and styling change. Mobile first, phone width.
 
 ## Shared style (use for every screen)
-Sportsy: a mobile-first app for booking cricket venues in Karachi. Fresh, trustworthy, energetic. Green primary, clean white cards, big tap targets. Real-looking Karachi venue names and prices in PKR.
+Sportsy: a mobile-first app for booking cricket venues in Karachi (indoor halls and outdoor grounds). Design it your own way: you choose colors, typography and layout. It must support both light and dark themes, with a theme toggle. Use realistic Karachi venue names and prices in PKR.
 
 ## 1. Landing
 Home screen: Sportsy logo, a headline about booking cricket indoors and grounds in Karachi, a search box (area, indoor or ground), featured venue cards, and a "List your venue" button for owners.

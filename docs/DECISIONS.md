@@ -38,3 +38,7 @@ Newest at the bottom. One line each: decision, then why.
 ## 2026-12-24 Step 3 approach
 - Owner form and public venue page are server-rendered by Hono (plain HTML strings in `src/routes/`, helpers in `src/ui.ts`), with a small inline script for photo resizing. React is kept for the interactive dashboard and slot grid (steps 4 and 6). Easy to swap later.
 - One business per owner for now (created with the first venue; subdomain = slug of the venue name). Opening hours are the same all week in the form (stored per weekday); one price per slot (stored as a price rule).
+
+## 2026-12-24 UI direction
+- Hammad wants Stitch to decide the visual design (no fixed colors), UI libraries used, and a light/dark theme switch.
+- Proposed (awaiting Hammad's OK): move interactive screens to React with Tailwind and shadcn/ui (free), built by Vite into static assets served by the Worker. Server-rendered pages stay for SEO until each screen is replaced. Not started.
