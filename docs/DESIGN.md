@@ -28,7 +28,7 @@ Visual reference (all three screens, light and dark): https://claude.ai/artifact
 Radii: cards 16px, chips 12px, buttons 14px, round rings for dates and hours. Font: system UI.
 
 ## Booking flow (three screens)
-1. **Venue page**: photo hero with back and save buttons, floating card with name and tags, price and hours, about, address, how to pay, sticky bar with "Book a slot".
+1. **Venue page**: photo hero with back and save buttons, floating card with name and tags, price and hours, about, address, how to pay, sticky bar with "Book a slot". Responsive: mobile/tablet = swipe carousel, floating name card, fixed bottom bar; desktop (lg+) = top bar, 4-photo grid, two columns with a sticky booking card on the right. Built in `web/src/pages/VenuePage.tsx`, `components/venue/Gallery.tsx`, `components/TopBar.tsx`.
 2. **Pick a date**: month calendar with previous and next arrows (people book months ahead). Each day is a ring that fills as the day gets busier (booked slots divided by total slots; one query per month). Fully booked days are dimmed and not tappable. Selected day: green. Bar shows the date and "Choose time".
 3. **Pick the hours**: round rings, one per hour, in four rows: Night (12 am to 6 am), Morning, Afternoon, Evening, six hours each, so even a 24-hour venue needs no scrolling. Only the venue's open hours are shown. States: free, selected, booked (struck through), closed (dashed). Select a start hour, then extend with adjacent free hours only (one booking, one price total). Bar shows hours, range and total, plus "Book".
 Hall or pitch choice: tabs on screen 2 or a first step on screen 3 (decide when building).
