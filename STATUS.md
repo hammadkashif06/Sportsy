@@ -26,6 +26,8 @@ Step 3 code pushed, awaiting Hammad's live test: `/owner` (list), `/owner/venues
 - Local dev: `npm run dev` (Worker) and `npm run dev:web` (Vite, proxies /api). Typecheck: `npm run typecheck`.
 - Sign-in page rebuilt in React to a professional, responsive standard (desktop split screen, mobile stack, light and dark): `web/src/pages/SignIn.tsx`; `/signin` serves the React app, `/api/me` returns the session user, `/me` redirects by role (existing customer who picks owner is upgraded; admin is never self-assigned). Venue page (screen 1) now has a responsive layout too (2026-12-25: mobile carousel + bottom bar, tablet, desktop photo grid + sticky booking card; checked at 390/820/1440 in light and dark).
 
+- Booking APIs written (2026-12-25, not yet live-tested against Neon): `GET /api/venues/:slug/availability?month=YYYY-MM`, `GET /api/venues/:slug/day?date=&unit=`, `POST /api/bookings` (signed-in users only, 409 on overlap via `bookings_no_overlap`, max 5 unpaid requests per customer). Slot logic is pure and unit-tested in `src/slots.ts` (Pakistan time UTC+5). `/me` returns users to a booking page via cookie `sportsy_next`. React screens 2 and 3 are being built on top of these.
+
 ## Next
 Screens 2 (date calendar) and 3 (hours rings) with their APIs (below). Hammad wants every screen polished and responsive before moving on.
 Build screens 2 and 3 of `docs/DESIGN.md` (date calendar with availability rings, hours rings) plus their APIs: `GET /api/venues/:slug/availability?month=`, `GET /api/venues/:slug/day?date=&unit=`, `POST /api/bookings` (customer session required, 409 on overlap). Then booking confirmation, search, owner dashboard (pitch steps 4 to 6).

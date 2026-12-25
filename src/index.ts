@@ -3,7 +3,8 @@ import { createAuth } from "./auth";
 import { owner } from "./routes/owner";
 import { pub } from "./routes/public";
 import { api } from "./routes/api";
-import { getCookie } from "hono/cookie";
+import { booking } from "./routes/booking";
+import { deleteCookie, getCookie } from "hono/cookie";
 import { eq } from "drizzle-orm";
 import { createDb } from "./db/client";
 import { user } from "./db/schema";
@@ -60,11 +61,18 @@ app.get("/me", async (c) => {
     await createDb(c.env.DATABASE_URL).update(user).set({ role: "owner" }).where(eq(user.id, u.id));
     role = "owner";
   }
+  // Someone sent here from a booking page goes back to it (cookie set by /signin?next=/v/...).
+  const next = getCookie(c, "sportsy_next");
+  if (next) {
+    deleteCookie(c, "sportsy_next", { path: "/" });
+    if (/^\/v\/[\w\-/?=&:%.]{1,300}$/.test(next) && !next.includes("//")) return c.redirect(next);
+  }
   return c.redirect(role === "owner" ? "/owner" : "/");
 });
 
 app.route("/", owner);
 app.route("/", api);
+app.route("/", booking);
 app.route("/", pub);
 
 export default app;
