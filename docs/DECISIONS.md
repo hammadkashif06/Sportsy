@@ -48,3 +48,10 @@ Newest at the bottom. One line each: decision, then why.
 - Booking flow is three screens: venue page, month calendar with availability rings (people book months ahead), hours as rings grouped Night/Morning/Afternoon/Evening (no scrolling for 24-hour venues). Multi-hour booking is one booking row.
 - Rejected earlier options: green-tinted dark background, solid green buttons in dark, blue accent, 4-column chip grid, day-part tabs.
 - All screens in the app will be built according to these designs. Details and tokens: `docs/DESIGN.md`.
+
+## 2026-12-25 Booking screens
+- Times are Pakistan time (UTC+5, no daylight saving), computed on the server (`src/slots.ts`). A closing time of 00:00 or 23:59 means midnight. Why: the demo is Karachi only; one fixed offset keeps the slot logic simple. Revisit when another time zone is needed.
+- Availability is computed per request from bookings in the month (no cache, `no-store`). Why: a booking must show immediately. Cost is small at pitch scale.
+- A slot starting now is still bookable; earlier ones show as closed. Dates up to 365 days ahead.
+- Unpaid booking requests have no timer in the pitch, so one customer can hold at most 5 at a time. Why: stops one account blocking a venue's calendar. Replaced by the payment deadline in phase 1.
+- Booking while signed out redirects to `/signin?next=<path>`; the sign-in page stores it in cookie `sportsy_next` and `/me` returns the person there (only `/v/...` paths accepted). Why: keep the chosen hours through Google sign-in.

@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-23 (step 1 done)
+Last updated: 2026-12-25 (screens 2 and 3 pushed)
 
 Current focus: pitch prototype for venue owners. Scope and build order: `docs/PITCH.md`.
 
@@ -26,12 +26,18 @@ Step 3 code pushed, awaiting Hammad's live test: `/owner` (list), `/owner/venues
 - Local dev: `npm run dev` (Worker) and `npm run dev:web` (Vite, proxies /api). Typecheck: `npm run typecheck`.
 - Sign-in page rebuilt in React to a professional, responsive standard (desktop split screen, mobile stack, light and dark): `web/src/pages/SignIn.tsx`; `/signin` serves the React app, `/api/me` returns the session user, `/me` redirects by role (existing customer who picks owner is upgraded; admin is never self-assigned). Venue page (screen 1) now has a responsive layout too (2026-12-25: mobile carousel + bottom bar, tablet, desktop photo grid + sticky booking card; checked at 390/820/1440 in light and dark).
 
-- Booking APIs written (2026-12-25, not yet live-tested against Neon): `GET /api/venues/:slug/availability?month=YYYY-MM`, `GET /api/venues/:slug/day?date=&unit=`, `POST /api/bookings` (signed-in users only, 409 on overlap via `bookings_no_overlap`, max 5 unpaid requests per customer). Slot logic is pure and unit-tested in `src/slots.ts` (Pakistan time UTC+5). `/me` returns users to a booking page via cookie `sportsy_next`. React screens 2 and 3 are being built on top of these.
+- Screens 2 and 3 built (2026-12-25): date calendar with fill rings (`web/src/pages/DatePage.tsx`) and hour rings (`TimePage.tsx`), shared frame `components/booking/BookingShell.tsx`; routes `/v/:slug/date` and `/v/:slug/time`. Responsive (phone bottom bar, desktop side card), light and dark, checked at 390/820/1440 px. Hall/pitch choice is a row of chips on screen 3. After "Book" a "Request sent" view shows total, status and the venue's payment details.
+- Booking APIs: `GET /api/venues/:slug/availability?month=YYYY-MM`, `GET /api/venues/:slug/day?date=&unit=`, `POST /api/bookings` (signed-in only; 409 on overlap through `bookings_no_overlap`; max 5 unpaid requests per customer; 400 outside hours or in the past). Slot logic is pure and tested in `src/slots.ts` (Pakistan time, UTC+5). Booking while signed out goes to `/signin?next=...`; `/me` returns the person to the same hours via cookie `sportsy_next`.
+- Testing done: pure logic tests, plus Chromium runs of the whole flow against a mock API that reuses `src/slots.ts` (selection rules, sign-in round trip, double-booking message, closed days, limited hours).
+
+## In progress
+Screens 2 and 3 and the booking APIs are pushed but NOT yet tested against the live Neon database (the sandbox cannot reach it). Hammad to test live: open `/v/<slug>/date`, pick a date, pick hours, Book; check the row in `bookings` and that booking the same hours again shows "Someone just booked that time". If the insert fails, check the exclusion-violation handling (`23P01`) in `src/routes/booking.ts` first. Tick step 4 in `docs/PITCH.md` after the live test.
 
 ## Next
-Screens 2 (date calendar) and 3 (hours rings) with their APIs (below). Hammad wants every screen polished and responsive before moving on.
-Build screens 2 and 3 of `docs/DESIGN.md` (date calendar with availability rings, hours rings) plus their APIs: `GET /api/venues/:slug/availability?month=`, `GET /api/venues/:slug/day?date=&unit=`, `POST /api/bookings` (customer session required, 409 on overlap). Then booking confirmation, search, owner dashboard (pitch steps 4 to 6).
-Step 3 (owner setup and venue page) is built, pending Hammad's live test. Then `docs/PITCH.md` steps 4-7. Seed data (areas, cricket category, demo venues) comes in step 5.
+1. Live test of the booking flow (above), then fix anything it shows.
+2. Search page with filters (pitch step 5) and seed demo venues so results are never empty.
+3. Owner dashboard (pitch step 6): bookings list, "payment received", block a slot, totals. Blocked slots are `bookings` rows with status `blocked`.
+4. Owner pages and `/` are still plain or placeholder; rebuild them in React to the same standard when reached.
 
 ## Notes
 - Migrations: the sandbox cannot reach Neon directly (drizzle-kit migrate hangs). Apply via the Neon MCP `run_sql_transaction` with the generated SQL, then insert the file's sha256 and journal `when` into `drizzle.__drizzle_migrations` so drizzle stays in sync. Locally with network access, `DATABASE_URL=... npm run db:migrate` works.

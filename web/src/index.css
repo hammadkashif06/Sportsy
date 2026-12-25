@@ -9,6 +9,11 @@
   --free-border: #1D4A35; --free-fg: #1D4A35; --booked-bg: #EDE8DC; --booked-fg: #A59D8A; --closed: #C9A9A0;
   --sel-bg: #E4EFE8; --ring-track: #E3DCCD; --ring-arc: #1D4A35;
   --hero1: #2E6B4A; --hero2: #245A3C; --hero3: #C9B58A; --hero4: #1D4A35;
+  /* booking rings (date and hour pickers) */
+  --pick-fill: #1D4A35; --pick-stroke: #1D4A35; --pick-fg: #FFFFFF;
+  --day-full-track: #EEE9DC; --day-full-fg: #B0A790;
+  --slot-free-fill: #FFFFFF; --slot-free-stroke: #1D4A35; --slot-free-fg: #1D4A35; --slot-free-ap: #5E6B63;
+  --slot-booked-stroke: #D8D0BE; --slot-closed-fg: #B58A7E; --danger: #B3402F;
 }
 .dark {
   --bg: #121212; --card: #1C1C1E; --line: #2E2E30; --fg: #ECECEC; --muted: #9A9A9F;
@@ -17,6 +22,10 @@
   --free-border: #3A3A3C; --free-fg: #ECECEC; --booked-bg: #171718; --booked-fg: #5C5C60; --closed: #4A4A4E;
   --sel-bg: #16211C; --ring-track: #3A3A3C; --ring-arc: #ECECEC;
   --hero1: #3D5C4A; --hero2: #34503F; --hero3: #9A8B6A; --hero4: #25382E;
+  --pick-fill: #16211C; --pick-stroke: #34D399; --pick-fg: #6EE7B7;
+  --day-full-track: #2A2A2C; --day-full-fg: #5C5C60;
+  --slot-free-fill: transparent; --slot-free-stroke: #3A3A3C; --slot-free-fg: #ECECEC; --slot-free-ap: #9A9A9F;
+  --slot-booked-stroke: #2A2A2C; --slot-closed-fg: #7A7A7F; --danger: #F0907F;
 }
 @theme inline {
   --color-bg: var(--bg); --color-card: var(--card); --color-line: var(--line);

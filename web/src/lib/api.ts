@@ -28,3 +28,65 @@ export function hoursText(hours: Venue["hours"]) {
   if (opens === "00:00" && closes >= "23:59") return "Open 24 hours";
   return `Every day ${time12(opens)} to ${time12(closes)}`;
 }
+
+/* ---------- Booking (screens 2 and 3) ---------- */
+
+export interface DayInfo { date: string; status: "past" | "closed" | "open" | "full"; fill: number }
+export interface Availability { month: string; today: string; days: DayInfo[] }
+export interface DaySlot { start: number; state: "free" | "booked" | "closed"; price: number }
+export interface DayView { date: string; unitId: string; slotMinutes: number; open: { from: number; to: number } | null; slots: DaySlot[] }
+export interface BookingResult { id: string; status: string; price: number; startsAt: string; endsAt: string }
+
+async function getJson<T>(url: string, fail: string): Promise<T> {
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) throw new Error(fail);
+  return r.json();
+}
+
+export const getAvailability = (slug: string, month: string) =>
+  getJson<Availability>(`/api/venues/${encodeURIComponent(slug)}/availability?month=${month}`, "Could not load the calendar");
+
+export const getDay = (slug: string, date: string, unit?: string) =>
+  getJson<DayView>(`/api/venues/${encodeURIComponent(slug)}/day?date=${date}${unit ? `&unit=${unit}` : ""}`, "Could not load the hours");
+
+export type BookResponse = { ok: true; booking: BookingResult } | { ok: false; status: number; error: string };
+
+export async function createBooking(input: { slug: string; unitId: string; date: string; start: number; slots: number }): Promise<BookResponse> {
+  try {
+    const r = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
+    const d = await r.json().catch(() => ({}));
+    return r.ok ? { ok: true, booking: d } : { ok: false, status: r.status, error: d.error ?? "Could not book. Please try again." };
+  } catch {
+    return { ok: false, status: 0, error: "No connection. Please try again." };
+  }
+}
+
+/* ---------- Dates and times ---------- */
+
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+export const monthTitle = (month: string) => `${MONTHS[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`;
+export const monthOf = (date: string) => date.slice(0, 7);
+export function addMonths(month: string, n: number) {
+  const t = Number(month.slice(0, 4)) * 12 + Number(month.slice(5)) - 1 + n;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
+}
+export const daysInMonth = (month: string) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).getUTCDate();
+export const firstWeekday = (month: string) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 1)).getUTCDay();
+export function dayLabel(date: string, long = false) {
+  const d = new Date(`${date}T12:00:00Z`);
+  const base = `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`;
+  return long ? `${base} ${d.getUTCFullYear()}` : base;
+}
+
+/** 0 to 1440 minutes to {h: 1-12, ap}. 1440 reads as 12 am. */
+export const hour12 = (min: number) => {
+  const h = Math.floor(min / 60) % 24;
+  return { h: h % 12 || 12, ap: h >= 12 ? "pm" : "am", m: min % 60 };
+};
+export function rangeText(from: number, to: number) {
+  const a = hour12(from), b = hour12(to);
+  const t = (x: ReturnType<typeof hour12>) => (x.m ? `${x.h}:${String(x.m).padStart(2, "0")}` : `${x.h}`);
+  return a.ap === b.ap ? `${t(a)} to ${t(b)} ${b.ap}` : `${t(a)} ${a.ap} to ${t(b)} ${b.ap}`;
+}

@@ -26,8 +26,16 @@ export function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(params.get("error") ? "Google sign-in did not complete. Please try again." : "");
 
+  // Sent here from a booking page: remember it so /me can send the person back after sign-in.
+  const next = params.get("next");
+  const rememberNext = () => {
+    if (next && next.startsWith("/v/")) document.cookie = `sportsy_next=${encodeURIComponent(next)}; path=/; max-age=600; samesite=lax`;
+  };
+
   useEffect(() => {
+    rememberNext();
     fetch("/api/me").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.user) location.replace("/me"); }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function continueWithGoogle() {
@@ -35,6 +43,7 @@ export function SignIn() {
     setError("");
     try {
       document.cookie = `sportsy_role=${role}; path=/; max-age=600; samesite=lax`;
+      rememberNext();
       const r = await fetch("/api/auth/sign-in/social", {
         method: "POST",
         headers: { "content-type": "application/json" },

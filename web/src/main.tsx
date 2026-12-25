@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./index.css";
 import { VenuePage } from "@/pages/VenuePage";
+import { DatePage } from "@/pages/DatePage";
+import { TimePage } from "@/pages/TimePage";
 import { Home } from "@/pages/Home";
 import { SignIn } from "@/pages/SignIn";
 
@@ -13,6 +15,8 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/" element={<Home />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/v/:slug" element={<VenuePage />} />
+        <Route path="/v/:slug/date" element={<DatePage />} />
+        <Route path="/v/:slug/time" element={<TimePage />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,
