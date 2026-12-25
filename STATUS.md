@@ -24,8 +24,10 @@ Step 3 code pushed, awaiting Hammad's live test: `/owner` (list), `/owner/venues
 
 - Front end set up: React + Vite + Tailwind v4 + shadcn-style components in `web/` (tokens and light/dark toggle in `web/src/index.css`, `useTheme`). Vite builds to `web/dist`, served by the Worker as static assets; `wrangler.toml` runs `npm run build:web` before every deploy. Worker-first routes: `/api/*`, `/v/*`, `/owner*`, `/signin`, `/me`, `/photos/*`, `/health`. `/v/<slug>` now serves the React venue page (screen 1 of the design, reads `GET /api/venues/:slug`). `/` is a placeholder React home. Owner pages and sign-in are still plain server HTML.
 - Local dev: `npm run dev` (Worker) and `npm run dev:web` (Vite, proxies /api). Typecheck: `npm run typecheck`.
+- Sign-in page rebuilt in React to a professional, responsive standard (desktop split screen, mobile stack, light and dark): `web/src/pages/SignIn.tsx`; `/signin` serves the React app, `/api/me` returns the session user, `/me` redirects by role (existing customer who picks owner is upgraded; admin is never self-assigned). Venue page (screen 1) still needs a responsive desktop pass.
 
 ## Next
+Responsive desktop pass for the venue page, then screens 2 and 3 (below). Hammad wants every screen polished and responsive before moving on.
 Build screens 2 and 3 of `docs/DESIGN.md` (date calendar with availability rings, hours rings) plus their APIs: `GET /api/venues/:slug/availability?month=`, `GET /api/venues/:slug/day?date=&unit=`, `POST /api/bookings` (customer session required, 409 on overlap). Then booking confirmation, search, owner dashboard (pitch steps 4 to 6).
 Step 3 (owner setup and venue page) is built, pending Hammad's live test. Then `docs/PITCH.md` steps 4-7. Seed data (areas, cricket category, demo venues) comes in step 5.
 

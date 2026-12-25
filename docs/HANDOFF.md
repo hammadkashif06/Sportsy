@@ -31,3 +31,6 @@ Update docs proactively: after every decision, feature change or finished step, 
 ## Secrets (owner decision 2026-12-24)
 - Hammad will remove the Cloudflare secrets/Workers-write permission from Claude. After that, Claude cannot set or read Worker secrets or check builds via the API. Ask Hammad to add any new secret in the Cloudflare dashboard (Workers & Pages > sportsy > Settings > Variables and Secrets) and name it exactly. Deploys still happen on push to `main`.
 - Hammad also plans to reset the Neon `neondb_owner` password and update `DATABASE_URL` himself. Never ask for or print secret values.
+
+## Previewing the UI
+No browser tool is needed: `npm run build:web`, serve `web/dist` with a tiny static server that falls back to `index.html`, then `google-chrome --headless=new --no-sandbox --window-size=1440,900 --screenshot=out.png http://localhost:4173/signin` and view the PNG. Dark theme: add `class="dark"` to `<html>` in a test copy. Check 390, 820 and 1440 px widths.

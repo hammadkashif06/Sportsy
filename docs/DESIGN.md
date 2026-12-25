@@ -33,6 +33,12 @@ Radii: cards 16px, chips 12px, buttons 14px, round rings for dates and hours. Fo
 3. **Pick the hours**: round rings, one per hour, in four rows: Night (12 am to 6 am), Morning, Afternoon, Evening, six hours each, so even a 24-hour venue needs no scrolling. Only the venue's open hours are shown. States: free, selected, booked (struck through), closed (dashed). Select a start hour, then extend with adjacent free hours only (one booking, one price total). Bar shows hours, range and total, plus "Book".
 Hall or pitch choice: tabs on screen 2 or a first step on screen 3 (decide when building).
 
+## Sign-in page (built, `web/src/pages/SignIn.tsx`)
+Desktop (1024px and up): split screen, brand panel on the left (deep green in light, neutral #19191A in dark, cricket-ground line art, headline, three benefits) and the form on the right. Mobile and tablet: logo and theme toggle, brand banner, then the form in a centered column (max 420px). Form: role cards (customer or venue owner, radio group, keyboard accessible), then "Continue with Google" (Google brand button style, loading and error states). Signed-in users are redirected by role: owners to `/owner`, customers to `/`.
+
+## Quality bar (Hammad, 2026-12-25)
+Every screen must be responsive and look professionally designed: check mobile (390px), tablet (820px) and desktop (1440px) in both themes before pushing. Preview with headless Chrome screenshots of `web/dist` (see HANDOFF.md).
+
 ## Implementation notes
 - Decided 2026-12-24 (Hammad said yes): React + Tailwind + shadcn/ui (free), built by Vite into static assets served by the Worker, with a light/dark toggle. Existing server-rendered pages stay until each screen is replaced.
 - Multi-hour booking is a single `bookings` row with `starts_at` and `ends_at`; the exclusion constraint still prevents overlap.

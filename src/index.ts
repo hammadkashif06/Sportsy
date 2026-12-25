@@ -3,6 +3,10 @@ import { createAuth } from "./auth";
 import { owner } from "./routes/owner";
 import { pub } from "./routes/public";
 import { api } from "./routes/api";
+import { getCookie } from "hono/cookie";
+import { eq } from "drizzle-orm";
+import { createDb } from "./db/client";
+import { user } from "./db/schema";
 
 const RESERVED = new Set(["www", "admin", "dashboard", "api"]);
 
@@ -32,29 +36,31 @@ app.get("/health", (c) => c.json({ ok: true }));
 
 app.on(["GET", "POST"], "/api/auth/*", (c) => createAuth(c.env).handler(c.req.raw));
 
-const page = (body: string) =>
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sportsy</title></head><body style="font-family:system-ui;max-width:420px;margin:2rem auto;padding:0 1rem">${body}</body></html>`;
+const spa = (c: { env: Env; req: { url: string } }) => c.env.ASSETS.fetch(new Request(new URL("/", c.req.url)));
 
-app.get("/signin", (c) =>
-  c.html(
-    page(`<h1>Sportsy</h1><p>Continue with Google as:</p>
-<button data-role="customer" style="display:block;width:100%;padding:14px;margin:8px 0;font-size:16px">I want to book a venue</button>
-<button data-role="owner" style="display:block;width:100%;padding:14px;margin:8px 0;font-size:16px">I own a venue</button>
-<script>
-document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
-  document.cookie="sportsy_role="+b.dataset.role+"; path=/; max-age=600; samesite=lax";
-  const r=await fetch("/api/auth/sign-in/social",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({provider:"google",callbackURL:"/me"})});
-  const d=await r.json(); if(d.url) location.href=d.url;
-});
-</script>`),
-  ),
-);
+// Sign-in page is the React app.
+app.get("/signin", (c) => spa(c));
 
-app.get("/me", async (c) => {
+app.get("/api/me", async (c) => {
   const s = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
+  if (!s) return c.json({ user: null }, 401);
+  const u = s.user as { id: string; name: string; email: string; image?: string; role?: string };
+  return c.json({ user: { id: u.id, name: u.name, email: u.email, image: u.image ?? null, role: u.role ?? "customer" } });
+});
+
+// After Google sign-in: send owners to their venues and customers to the home page.
+app.get("/me", async (c) => {
+  const auth = createAuth(c.env);
+  const s = await auth.api.getSession({ headers: c.req.raw.headers });
   if (!s) return c.redirect("/signin");
-  const u = s.user as { name: string; email: string; role?: string };
-  return c.html(page(`<h1>Hi ${u.name}</h1><p>${u.email}</p><p>Role: <b>${u.role}</b></p>${u.role === "owner" ? `<p><a href="/owner">Go to your venues</a></p>` : ""}`));
+  const u = s.user as { id: string; role?: string };
+  let role = u.role ?? "customer";
+  // An existing customer who picked "I own a venue" becomes an owner. Admin can never be self-assigned.
+  if (role === "customer" && getCookie(c, "sportsy_role") === "owner") {
+    await createDb(c.env.DATABASE_URL).update(user).set({ role: "owner" }).where(eq(user.id, u.id));
+    role = "owner";
+  }
+  return c.redirect(role === "owner" ? "/owner" : "/");
 });
 
 app.route("/", owner);
