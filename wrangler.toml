@@ -3,3 +3,13 @@ main = "src/index.ts"
 compatibility_date = "2025-01-01"
 workers_dev = true
 compatibility_flags = ["nodejs_compat"]
+
+# Front end (web/) is built by Vite and served as static assets.
+[build]
+command = "npm run build:web"
+
+[assets]
+directory = "./web/dist"
+binding = "ASSETS"
+# Everything below goes to the Worker first; other paths (/, /assets/*) are static files.
+run_worker_first = ["/api/*", "/v/*", "/owner*", "/signin", "/me", "/photos/*", "/health"]

@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { createAuth } from "./auth";
 import { owner } from "./routes/owner";
 import { pub } from "./routes/public";
+import { api } from "./routes/api";
 
 const RESERVED = new Set(["www", "admin", "dashboard", "api"]);
 
@@ -20,19 +21,12 @@ const app = new Hono<{ Bindings: Env }>();
 
 export interface Env {
   DATABASE_URL: string;
+  ASSETS: Fetcher;
   BETTER_AUTH_SECRET: string;
   BETTER_AUTH_URL: string;
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
 }
-
-app.get("/", (c) => {
-  const tenant = tenantFromHost(new URL(c.req.url).host);
-  const who = tenant ?? "Sportsy";
-  return c.html(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hello from ${who}</title></head><body style="font-family:system-ui;padding:2rem"><h1>Hello from ${who}</h1></body></html>`
-  );
-});
 
 app.get("/health", (c) => c.json({ ok: true }));
 
@@ -64,6 +58,7 @@ app.get("/me", async (c) => {
 });
 
 app.route("/", owner);
+app.route("/", api);
 app.route("/", pub);
 
 export default app;

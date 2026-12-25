@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens: see docs/DESIGN.md */
+:root {
+  --bg: #F6F2EA; --card: #FFFFFF; --line: #E3DCCD; --fg: #1B2A22; --muted: #5E6B63;
+  --brand: #1D4A35; --brand-fg: #FFFFFF; --tag: #E4EFE8; --tag-fg: #1D4A35;
+  --cta: #E5832F; --cta-fg: #FFFFFF;
+  --free-border: #1D4A35; --free-fg: #1D4A35; --booked-bg: #EDE8DC; --booked-fg: #A59D8A; --closed: #C9A9A0;
+  --ring-track: #E3DCCD; --ring-arc: #1D4A35;
+  --hero1: #2E6B4A; --hero2: #245A3C; --hero3: #C9B58A; --hero4: #1D4A35;
+}
+.dark {
+  --bg: #121212; --card: #1C1C1E; --line: #2E2E30; --fg: #ECECEC; --muted: #9A9A9F;
+  --brand: #34D399; --brand-fg: #6EE7B7; --tag: #2A2A2C; --tag-fg: #C9C9CD;
+  --cta: #F0903C; --cta-fg: #1A0F05;
+  --free-border: #3A3A3C; --free-fg: #ECECEC; --booked-bg: #171718; --booked-fg: #5C5C60; --closed: #4A4A4E;
+  --ring-track: #3A3A3C; --ring-arc: #ECECEC;
+  --hero1: #3D5C4A; --hero2: #34503F; --hero3: #9A8B6A; --hero4: #25382E;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-card: var(--card); --color-line: var(--line);
+  --color-fg: var(--fg); --color-muted: var(--muted); --color-brand: var(--brand);
+  --color-tag: var(--tag); --color-tag-fg: var(--tag-fg); --color-cta: var(--cta); --color-cta-fg: var(--cta-fg);
+}
+html { background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body, .themed { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
