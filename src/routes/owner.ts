@@ -7,6 +7,7 @@ import {
   venuePhotos, venues, venueUnits,
 } from "../db/schema";
 import { esc, layout, slugify } from "../ui";
+import { DEFAULT_ROLES } from "./manage";
 import type { Env } from "../index";
 
 const RESERVED = new Set(["www", "admin", "dashboard", "api"]);
@@ -16,67 +17,6 @@ async function currentUser(env: Env, req: Request) {
   const s = await createAuth(env).api.getSession({ headers: req.headers });
   return s ? (s.user as { id: string; name: string; role?: string }) : null;
 }
-
-owner.get("/owner", async (c) => {
-  const u = await currentUser(c.env, c.req.raw);
-  if (!u) return c.redirect("/signin");
-  const db = createDb(c.env.DATABASE_URL);
-  const mine = await db
-    .select({ name: venues.name, slug: venues.slug })
-    .from(businessMembers)
-    .innerJoin(venues, eq(venues.businessId, businessMembers.businessId))
-    .where(eq(businessMembers.userId, u.id));
-  const list = mine.length
-    ? mine.map((v) => `<div class="card"><b>${esc(v.name)}</b><br><a href="/v/${esc(v.slug)}">View public page</a></div>`).join("")
-    : `<p class="muted">You have no venues yet.</p>`;
-  return c.html(layout("Your venues", `<h1>Your venues</h1>${list}<a class="btn" href="/owner/venues/new">+ Add a venue</a>`, u));
-});
-
-owner.get("/owner/venues/new", async (c) => {
-  const u = await currentUser(c.env, c.req.raw);
-  if (!u) return c.redirect("/signin");
-  const db = createDb(c.env.DATABASE_URL);
-  const areaList = await db.select().from(areas).orderBy(areas.name);
-  const opts = areaList.map((a) => `<option value="${a.id}">${esc(a.name)}, ${esc(a.city)}</option>`).join("");
-  return c.html(
-    layout("Add a venue", `<h1>Set up your venue</h1>
-<form id="f" class="card">
-<label>Venue name</label><input name="name" required maxlength="80" placeholder="e.g. Gully Arena DHA">
-<div class="row"><div><label>Type</label><select name="type"><option value="indoor">Indoor hall</option><option value="ground">Outdoor ground</option></select></div>
-<div><label>Sport</label><select name="sport" disabled><option>Cricket</option></select></div></div>
-<label>Area</label><select name="areaId" required>${opts}</select>
-<label>Address</label><input name="address" maxlength="200" placeholder="Street, landmark">
-<label>Phone / WhatsApp</label><input name="phone" inputmode="tel" maxlength="30" placeholder="03xx xxxxxxx">
-<label>About the venue</label><textarea name="description" rows="3" maxlength="600" placeholder="Turf type, lights, parking, facilities"></textarea>
-<div class="row"><div><label>Opens</label><input type="time" name="opens" value="09:00" required></div><div><label>Closes</label><input type="time" name="closes" value="23:00" required></div></div>
-<div class="row"><div><label>Slot length</label><select name="slotMinutes"><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option></select></div>
-<div><label>Price per slot (PKR)</label><input type="number" name="price" min="0" max="1000000" value="5000" required></div></div>
-<label>Number of pitches / halls</label><input type="number" name="units" min="1" max="6" value="1" required>
-<label>How customers pay you</label><textarea name="pay" rows="3" maxlength="400" placeholder="Easypaisa/JazzCash number, bank account title and number"></textarea>
-<label>Photos (up to 6)</label><input type="file" id="photos" accept="image/*" multiple>
-<div class="thumbs" id="thumbs"></div>
-<p id="err" class="muted" style="color:#b00020"></p>
-<button class="btn" id="go" type="submit">Create my venue page</button>
-</form>
-<script>
-const photos=[];
-function resize(file){return new Promise(res=>{const img=new Image();img.onload=()=>{
-  const m=800,s=Math.min(1,m/Math.max(img.width,img.height));const cv=document.createElement("canvas");
-  cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-  let q=.8,d=cv.toDataURL("image/jpeg",q);while(d.length>200000&&q>.3){q-=.1;d=cv.toDataURL("image/jpeg",q)}res(d)};img.src=URL.createObjectURL(file)})}
-document.getElementById("photos").onchange=async e=>{
-  for(const f of [...e.target.files]){if(photos.length>=6)break;const d=await resize(f);photos.push(d);
-    const i=document.createElement("img");i.src=d;document.getElementById("thumbs").appendChild(i)}
-  e.target.value=""};
-document.getElementById("f").onsubmit=async e=>{e.preventDefault();
-  const b=document.getElementById("go");b.disabled=true;b.textContent="Creating...";
-  const o=Object.fromEntries(new FormData(e.target));o.photos=photos;
-  const r=await fetch("/owner/venues",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(o)});
-  const d=await r.json().catch(()=>({}));
-  if(r.ok)location.href="/v/"+d.slug+"?new=1";else{document.getElementById("err").textContent=d.error||"Something went wrong";b.disabled=false;b.textContent="Create my venue page"}};
-</script>`, u),
-  );
-});
 
 owner.post("/owner/venues", async (c) => {
   const u = await currentUser(c.env, c.req.raw);
@@ -115,8 +55,8 @@ owner.post("/owner/venues", async (c) => {
     if (taken.length) sub += "-" + crypto.randomUUID().slice(0, 4);
     const [biz] = await db.insert(businesses).values({ name, subdomain: sub, status: "active" }).returning();
     businessId = biz.id;
-    const [ownerRole] = await db.insert(businessRoles).values({ businessId, name: "Owner", permissions: ["*"], isOwner: true }).returning();
-    await db.insert(businessMembers).values({ businessId, userId: u.id, role: "owner", roleId: ownerRole.id });
+    const roles = await db.insert(businessRoles).values(DEFAULT_ROLES.map((r) => ({ businessId: biz.id, ...r }))).returning();
+    await db.insert(businessMembers).values({ businessId, userId: u.id, role: "owner", roleId: roles.find((r) => r.isOwner)!.id });
   }
 
   let slug = slugify(name);

@@ -5,6 +5,7 @@ import { pub } from "./routes/public";
 import { api } from "./routes/api";
 import { booking } from "./routes/booking";
 import { account } from "./routes/account";
+import { manage } from "./routes/manage";
 import { deleteCookie, getCookie } from "hono/cookie";
 import { eq } from "drizzle-orm";
 import { createDb } from "./db/client";
@@ -45,6 +46,8 @@ app.get("/signin", (c) => spa(c));
 app.get("/bookings", (c) => spa(c));
 app.get("/username", (c) => spa(c));
 app.get("/settings", (c) => spa(c));
+app.get("/owner", (c) => spa(c));
+app.get("/owner/*", (c) => spa(c));
 
 app.get("/api/me", async (c) => {
   const s = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
@@ -68,6 +71,7 @@ app.get("/me", async (c) => {
 });
 
 app.route("/", account);
+app.route("/", manage);
 app.route("/", owner);
 app.route("/", api);
 app.route("/", booking);

@@ -11,7 +11,7 @@ export const booking = new Hono<{ Bindings: Env }>();
 
 const MAX_OPEN_REQUESTS = 5; // unpaid bookings one customer can hold at once (no hold timer in the pitch)
 
-async function loadVenue(db: Db, slug: string) {
+export async function loadVenue(db: Db, slug: string) {
   const [v] = await db.select().from(venues).where(eq(venues.slug, slug)).limit(1);
   if (!v || !v.published) return null;
   const [units, hrs, prices] = await Promise.all([
