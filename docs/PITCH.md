@@ -21,7 +21,7 @@ Goal: a prototype to pitch to a few venue owners. Audience: venue owners only. C
 
 ## Simplified or faked
 - Payment: venue page shows payment details (bank or wallet); the owner confirms manually. No gateway.
-- One hidden demo owner and demo customer account as a fallback if Google or internet fails.
+- Fallback demo owner and customer accounts if Google or internet fails: planned, not built (step 7).
 - Customer side beyond booking is minimal.
 
 ## Dropped for the pitch (see FEATURES.md for later phases)
