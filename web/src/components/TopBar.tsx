@@ -16,7 +16,7 @@ export function TopBar({ className = "" }: { className?: string }) {
     <header className={`items-center justify-between py-5 ${className}`}>
       <Link to="/" aria-label="Sportsy home"><Logo /></Link>
       <div className="flex items-center gap-3">
-        <Link to="/bookings" className="px-2 text-sm font-medium text-muted hover:text-fg">My bookings</Link>
+        <Link to="/bookings" className="hidden px-2 text-sm font-medium text-muted hover:text-fg sm:inline">My bookings</Link>
         <ThemeToggle />
         {me ? (
           <Link to="/settings" aria-label="Settings" className="flex h-9 items-center gap-2 rounded-full border border-line bg-card pl-1 pr-3.5 text-sm font-medium">

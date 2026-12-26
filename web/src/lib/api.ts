@@ -98,3 +98,18 @@ export async function getMyBookings(ids: string[]): Promise<MyBooking[]> {
   if (!r.ok) throw new Error("Could not load your bookings");
   return (await r.json()).bookings;
 }
+
+export interface VenueHit { name: string; slug: string; type: "indoor" | "ground"; slotMinutes: number; area: string; price: number; cover: string | null; units: number }
+export interface Area { id: string; name: string; city: string }
+
+export async function searchVenues(p: { type?: string; area?: string; q?: string }): Promise<VenueHit[]> {
+  const qs = new URLSearchParams(Object.entries(p).filter(([, v]) => v) as [string, string][]);
+  const r = await fetch(`/api/search?${qs}`);
+  if (!r.ok) throw new Error("Could not load venues");
+  return (await r.json()).venues;
+}
+
+export async function getAreas(): Promise<Area[]> {
+  const r = await fetch("/api/areas");
+  return r.ok ? (await r.json()).areas : [];
+}

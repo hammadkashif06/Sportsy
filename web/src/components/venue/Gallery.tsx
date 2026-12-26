@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-function Scene({ n }: { n: number }) {
+export function Scene({ n }: { n: number }) {
   // Placeholder artwork used until the owner uploads photos.
   const v = n % 3;
   return (
