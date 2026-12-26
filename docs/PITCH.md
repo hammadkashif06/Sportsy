@@ -41,10 +41,10 @@ Agreed look and booking flow: `DESIGN.md`. Steps 4 to 6 should follow it.
 
 ## Build order (tick when done and update STATUS.md)
 - [x] 1. Schema (done 2026-12-23, migration `0001_nifty_multiple_man`): areas, categories, venues, venue photos, opening hours and price rules, bookings (with exclusion constraint), users and business_members. Migration via drizzle-kit.
-- [x] 2. Auth (done 2026-12-24, tested live by Hammad): Better Auth with Google, role chosen at signup.
-- [ ] 3. Owner venue setup with photo upload and public venue page at `/v/<slug>`.
+- [x] 2. Auth (done 2026-12-24, tested live by Hammad): Better Auth with Google. Since 2026-12-26: no role choice, usernames, email sign-in, guest booking (not yet live-tested).
+- [ ] 3. (built, rebuilt in React 2026-12-26, awaiting live test) Owner venue setup with photo upload and public venue page at `/v/<slug>`.
 - [ ] 4. Slot grid and booking flow. Built 2026-12-25 (screens 2 and 3, booking APIs); tick after Hammad's live test.
-- [ ] 5. Search page with filters and seed data.
+- [ ] 5. Search page with filters and seed data. Built 2026-12-26 (search, home, 5 demo venues); tick after Hammad's live test.
 - [ ] 6. Owner dashboard: bookings, payment received, block slot, totals. Built 2026-12-26 (plus team roles and invitations); tick after Hammad's live test.
 - [ ] 7. Demo accounts, polish, phone-first check, rehearse the demo.
 
