@@ -4,10 +4,11 @@ import { owner } from "./routes/owner";
 import { pub } from "./routes/public";
 import { api } from "./routes/api";
 import { booking } from "./routes/booking";
+import { account } from "./routes/account";
 import { deleteCookie, getCookie } from "hono/cookie";
 import { eq } from "drizzle-orm";
 import { createDb } from "./db/client";
-import { user } from "./db/schema";
+import { businessMembers } from "./db/schema";
 
 const RESERVED = new Set(["www", "admin", "dashboard", "api"]);
 
@@ -42,35 +43,31 @@ const spa = (c: { env: Env; req: { url: string } }) => c.env.ASSETS.fetch(new Re
 // Sign-in page is the React app.
 app.get("/signin", (c) => spa(c));
 app.get("/bookings", (c) => spa(c));
+app.get("/username", (c) => spa(c));
+app.get("/settings", (c) => spa(c));
 
 app.get("/api/me", async (c) => {
   const s = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
   if (!s) return c.json({ user: null }, 401);
-  const u = s.user as { id: string; name: string; email: string; image?: string; role?: string };
-  return c.json({ user: { id: u.id, name: u.name, email: u.email, image: u.image ?? null, role: u.role ?? "customer" } });
+  const u = s.user as { id: string; name: string; email: string; image?: string; role?: string; username?: string | null };
+  const [m] = await createDb(c.env.DATABASE_URL).select({ b: businessMembers.businessId }).from(businessMembers).where(eq(businessMembers.userId, u.id)).limit(1);
+  return c.json({ user: { id: u.id, name: u.name, email: u.email, image: u.image ?? null, role: u.role ?? "customer", username: u.username ?? null, hasVenue: !!m } });
 });
 
-// After Google sign-in: send owners to their venues and customers to the home page.
+// After sign-in: new people pick a username first; then back to where they were, or home.
 app.get("/me", async (c) => {
-  const auth = createAuth(c.env);
-  const s = await auth.api.getSession({ headers: c.req.raw.headers });
+  const s = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
   if (!s) return c.redirect("/signin");
-  const u = s.user as { id: string; role?: string };
-  let role = u.role ?? "customer";
-  // An existing customer who picked "I own a venue" becomes an owner. Admin can never be self-assigned.
-  if (role === "customer" && getCookie(c, "sportsy_role") === "owner") {
-    await createDb(c.env.DATABASE_URL).update(user).set({ role: "owner" }).where(eq(user.id, u.id));
-    role = "owner";
-  }
-  // Someone sent here from a booking page goes back to it (cookie set by /signin?next=/v/...).
+  if (!(s.user as { username?: string | null }).username) return c.redirect("/username");
   const next = getCookie(c, "sportsy_next");
   if (next) {
     deleteCookie(c, "sportsy_next", { path: "/" });
     if (/^\/v\/[\w\-/?=&:%.]{1,300}$/.test(next) && !next.includes("//")) return c.redirect(next);
   }
-  return c.redirect(role === "owner" ? "/owner" : "/");
+  return c.redirect("/");
 });
 
+app.route("/", account);
 app.route("/", owner);
 app.route("/", api);
 app.route("/", booking);

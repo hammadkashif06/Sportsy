@@ -12,7 +12,7 @@ export function Home() {
       <h1 className="text-2xl font-semibold">Book cricket venues in Karachi</h1>
       <div className="flex gap-3">
         <Button asChild><a href="/signin">Sign in</a></Button>
-        <Button asChild variant="outline"><a href="/owner">For venue owners</a></Button>
+        <Button asChild variant="outline"><a href="/bookings">My bookings</a></Button>
       </div>
     </div>
   );

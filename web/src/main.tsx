@@ -7,6 +7,8 @@ import { DatePage } from "@/pages/DatePage";
 import { TimePage } from "@/pages/TimePage";
 import { Home } from "@/pages/Home";
 import { MyBookings } from "@/pages/MyBookings";
+import { SettingsPage } from "@/pages/SettingsPage";
+import { UsernamePage } from "@/pages/UsernamePage";
 import { SignIn } from "@/pages/SignIn";
 
 createRoot(document.getElementById("root")!).render(
@@ -15,6 +17,8 @@ createRoot(document.getElementById("root")!).render(
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/bookings" element={<MyBookings />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/username" element={<UsernamePage />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/v/:slug" element={<VenuePage />} />
         <Route path="/v/:slug/date" element={<DatePage />} />

@@ -65,3 +65,6 @@ Newest at the bottom. One line each: decision, then why.
 - Fallback demo accounts will use email + password.
 - Confirmed by Hammad: guest booking takes name + phone; no booking limit for guests; one owner can open several venues, and each venue is charged a fee.
 - Open: email verification (needs a domain for a free mail service; skipped for the pitch).
+
+- 2026-12-26 Email sign-in uses Better Auth with PBKDF2 hashing via WebCrypto at 15,000 rounds. Why: free Workers plan gives 10 ms CPU per request and the default scrypt would exceed it; weaker per-guess cost is accepted for the pitch. No email verification until a domain exists.
+- 2026-12-26 Usernames: lowercase letters, digits, underscore, 3 to 20 characters, unique, cannot be changed after set. Google users choose it right after first sign-in.

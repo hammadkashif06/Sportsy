@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { createAuth } from "../auth";
 import { createDb } from "../db/client";
 import {
-  areas, businessMembers, businesses, categories, openingHours, priceRules,
+  areas, businessMembers, businessRoles, businesses, categories, openingHours, priceRules,
   venuePhotos, venues, venueUnits,
 } from "../db/schema";
 import { esc, layout, slugify } from "../ui";
@@ -20,7 +20,6 @@ async function currentUser(env: Env, req: Request) {
 owner.get("/owner", async (c) => {
   const u = await currentUser(c.env, c.req.raw);
   if (!u) return c.redirect("/signin");
-  if (u.role !== "owner") return c.html(layout("Sportsy", `<div class="card">This page is for venue owners. <a href="/signin">Sign in as an owner</a>.</div>`, u), 403);
   const db = createDb(c.env.DATABASE_URL);
   const mine = await db
     .select({ name: venues.name, slug: venues.slug })
@@ -36,7 +35,6 @@ owner.get("/owner", async (c) => {
 owner.get("/owner/venues/new", async (c) => {
   const u = await currentUser(c.env, c.req.raw);
   if (!u) return c.redirect("/signin");
-  if (u.role !== "owner") return c.redirect("/owner");
   const db = createDb(c.env.DATABASE_URL);
   const areaList = await db.select().from(areas).orderBy(areas.name);
   const opts = areaList.map((a) => `<option value="${a.id}">${esc(a.name)}, ${esc(a.city)}</option>`).join("");
@@ -82,7 +80,7 @@ document.getElementById("f").onsubmit=async e=>{e.preventDefault();
 
 owner.post("/owner/venues", async (c) => {
   const u = await currentUser(c.env, c.req.raw);
-  if (!u || u.role !== "owner") return c.json({ error: "Sign in as a venue owner" }, 403);
+  if (!u) return c.json({ error: "Sign in first" }, 401);
   const b = await c.req.json<Record<string, any>>().catch(() => null);
   if (!b) return c.json({ error: "Bad request" }, 400);
 
@@ -117,7 +115,8 @@ owner.post("/owner/venues", async (c) => {
     if (taken.length) sub += "-" + crypto.randomUUID().slice(0, 4);
     const [biz] = await db.insert(businesses).values({ name, subdomain: sub, status: "active" }).returning();
     businessId = biz.id;
-    await db.insert(businessMembers).values({ businessId, userId: u.id, role: "owner" });
+    const [ownerRole] = await db.insert(businessRoles).values({ businessId, name: "Owner", permissions: ["*"], isOwner: true }).returning();
+    await db.insert(businessMembers).values({ businessId, userId: u.id, role: "owner", roleId: ownerRole.id });
   }
 
   let slug = slugify(name);

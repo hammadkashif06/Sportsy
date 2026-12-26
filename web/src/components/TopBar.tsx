@@ -4,7 +4,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 
-interface Me { name: string; role: string }
+interface Me { name: string }
 
 // Desktop header. On mobile each page draws its own overlay buttons.
 export function TopBar({ className = "" }: { className?: string }) {
@@ -19,10 +19,10 @@ export function TopBar({ className = "" }: { className?: string }) {
         <Link to="/bookings" className="px-2 text-sm font-medium text-muted hover:text-fg">My bookings</Link>
         <ThemeToggle />
         {me ? (
-          <a href={me.role === "owner" ? "/owner" : "/"} className="flex h-9 items-center gap-2 rounded-full border border-line bg-card pl-1 pr-3.5 text-sm font-medium">
+          <Link to="/settings" aria-label="Settings" className="flex h-9 items-center gap-2 rounded-full border border-line bg-card pl-1 pr-3.5 text-sm font-medium">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-xs font-semibold text-bg dark:bg-sel dark:text-brand">{me.name.slice(0, 1).toUpperCase()}</span>
             {me.name.split(" ")[0]}
-          </a>
+          </Link>
         ) : (
           <Button asChild variant="outline" className="h-9 px-4 text-sm"><a href="/signin">Sign in</a></Button>
         )}
