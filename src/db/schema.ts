@@ -1,6 +1,7 @@
 import {
   boolean,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -34,6 +35,7 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  username: text("username").unique(), // required in the app; chosen after first sign-in
   role: platformRole("role").notNull().default("customer"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -82,11 +84,34 @@ export const businessMembers = pgTable(
   {
     businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
     userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
-    role: memberRole("role").notNull().default("owner"),
+    role: memberRole("role").notNull().default("owner"), // legacy; roleId is the source of truth
+    roleId: uuid("role_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.businessId, t.userId] })],
 );
+
+// Per-venue roles. Built-in ones (Owner, Manager, Staff) are copied in as templates and can be edited; owners add their own.
+export const businessRoles = pgTable("business_roles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  permissions: jsonb("permissions").$type<string[]>().notNull().default([]),
+  isOwner: boolean("is_owner").notNull().default(false), // the Owner role cannot be edited or removed
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const invitationStatus = pgEnum("invitation_status", ["pending", "accepted", "declined"]);
+
+export const invitations = pgTable("invitations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+  invitedUserId: text("invited_user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  roleId: uuid("role_id").notNull().references(() => businessRoles.id, { onDelete: "cascade" }),
+  invitedBy: text("invited_by").notNull().references(() => user.id),
+  status: invitationStatus("status").notNull().default("pending"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 /* ---------- Search lookups ---------- */
 
@@ -189,6 +214,8 @@ export const bookings = pgTable("bookings", {
   endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
   status: bookingStatus("status").notNull().default("awaiting_payment"),
   price: integer("price").notNull().default(0), // PKR
+  guestName: text("guest_name"), // set when booked without an account
+  guestPhone: text("guest_phone"),
   customerNote: text("customer_note"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
