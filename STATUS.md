@@ -31,6 +31,7 @@ Current focus: pitch prototype for venue owners. Scope and build order: `docs/PI
 Screens 2 and 3 and the booking APIs are pushed but NOT yet tested against the live Neon database (the sandbox cannot reach it). Also untested live: owner flow (`/owner`, `/owner/venues/new`; Neon has 1 venue, 0 bookings on 2026-12-26). Hammad to test live: open `/v/<slug>/date`, pick a date, pick hours, Book; check the row in `bookings` and that booking the same hours again shows "Someone just booked that time". If the insert fails, check the exclusion-violation handling (`23P01`) in `src/routes/booking.ts` first. Tick step 4 in `docs/PITCH.md` after the live test.
 
 ## Next
+0. NEW DIRECTION (2026-12-26, see `docs/DECISIONS.md`): guest booking, no role choice at sign-in, usernames, open a venue from Settings, invitations with custom roles, sign-out, email sign-in. Do this before search and the dashboard.
 1. Live test of the booking flow (above), then fix anything it shows.
 2. Search page with filters (pitch step 5) and seed demo venues so results are never empty.
 3. Owner dashboard (pitch step 6): bookings list, "payment received", block a slot, totals. Blocked slots are `bookings` rows with status `blocked`.

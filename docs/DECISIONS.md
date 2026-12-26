@@ -55,3 +55,12 @@ Newest at the bottom. One line each: decision, then why.
 - A slot starting now is still bookable; earlier ones show as closed. Dates up to 365 days ahead.
 - Unpaid booking requests have no timer in the pitch, so one customer can hold at most 5 at a time. Why: stops one account blocking a venue's calendar. Replaced by the payment deadline in phase 1.
 - Booking while signed out redirects to `/signin?next=<path>`; the sign-in page stores it in cookie `sportsy_next` and `/me` returns the person there (only `/v/...` paths accepted). Why: keep the chosen hours through Google sign-in.
+
+## 2026-12-26 Accounts and roles (owner decisions, replaces the role choice on sign-in)
+- Guests can browse and book without an account. A guest sees their bookings only until the booked time has passed; signed-in users keep full history.
+- Sign-in page no longer asks "customer or venue". Everyone is just a user. A venue is opened from Settings ("Open a venue", asks for the venue details); the person who opens it is its owner. Replaces the `sportsy_role` cookie and the `user.role` choice.
+- Every user has a required, unique username (entered at sign-up). Owners invite people by username, with a role.
+- Roles: built-in set (templates) plus fully customizable roles per venue.
+- Add a sign-out button. Add email + password sign-in (if free) next to Google; username required for both.
+- Fallback demo accounts will use email + password.
+- Open: guest booking details (name + phone), abuse limits for guests, email verification (needs a free mail service).
