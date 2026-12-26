@@ -63,4 +63,5 @@ Newest at the bottom. One line each: decision, then why.
 - Roles: built-in set (templates) plus fully customizable roles per venue.
 - Add a sign-out button. Add email + password sign-in (if free) next to Google; username required for both.
 - Fallback demo accounts will use email + password.
-- Open: guest booking details (name + phone), abuse limits for guests, email verification (needs a free mail service).
+- Confirmed by Hammad: guest booking takes name + phone; no booking limit for guests; one owner can open several venues, and each venue is charged a fee.
+- Open: email verification (needs a domain for a free mail service; skipped for the pitch).
