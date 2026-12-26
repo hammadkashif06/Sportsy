@@ -51,7 +51,7 @@ export const getDay = (slug: string, date: string, unit?: string) =>
 
 export type BookResponse = { ok: true; booking: BookingResult } | { ok: false; status: number; error: string };
 
-export async function createBooking(input: { slug: string; unitId: string; date: string; start: number; slots: number }): Promise<BookResponse> {
+export async function createBooking(input: { slug: string; unitId: string; date: string; start: number; slots: number; guestName?: string; guestPhone?: string }): Promise<BookResponse> {
   try {
     const r = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
     const d = await r.json().catch(() => ({}));
@@ -89,4 +89,12 @@ export function rangeText(from: number, to: number) {
   const a = hour12(from), b = hour12(to);
   const t = (x: ReturnType<typeof hour12>) => (x.m ? `${x.h}:${String(x.m).padStart(2, "0")}` : `${x.h}`);
   return a.ap === b.ap ? `${t(a)} to ${t(b)} ${b.ap}` : `${t(a)} ${a.ap} to ${t(b)} ${b.ap}`;
+}
+
+export interface MyBooking { id: string; venueName: string; venueSlug: string; unitName: string; startsAt: string; endsAt: string; status: string; price: number }
+
+export async function getMyBookings(ids: string[]): Promise<MyBooking[]> {
+  const r = await fetch("/api/bookings/mine", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids }) });
+  if (!r.ok) throw new Error("Could not load your bookings");
+  return (await r.json()).bookings;
 }

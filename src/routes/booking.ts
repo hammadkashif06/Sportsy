@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, count, eq, gt, lt, ne } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, lt, ne, or } from "drizzle-orm";
 import { createAuth } from "../auth";
 import { createDb, type Db } from "../db/client";
 import { bookings, openingHours, priceRules, venues, venueUnits } from "../db/schema";
@@ -78,12 +78,18 @@ booking.get("/api/venues/:slug/day", async (c) => {
   });
 });
 
-// Create a booking request (status awaiting_payment). Customer must be signed in.
+// Create a booking request (status awaiting_payment). Signed-in people book as their account; guests give name and phone.
 booking.post("/api/bookings", async (c) => {
   const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
-  if (!session) return c.json({ error: "Sign in to book" }, 401);
-  const body = (await c.req.json().catch(() => null)) as { slug?: string; unitId?: string; date?: string; start?: number; slots?: number } | null;
+  const body = (await c.req.json().catch(() => null)) as { slug?: string; unitId?: string; date?: string; start?: number; slots?: number; guestName?: string; guestPhone?: string } | null;
   if (!body || typeof body.slug !== "string" || typeof body.unitId !== "string" || typeof body.date !== "string") return c.json({ error: "Invalid request" }, 400);
+  let guestName: string | null = null, guestPhone: string | null = null;
+  if (!session) {
+    guestName = String(body.guestName ?? "").trim().replace(/\s+/g, " ");
+    guestPhone = String(body.guestPhone ?? "").replace(/[\s-]/g, "");
+    if (guestName.length < 2 || guestName.length > 60) return c.json({ error: "Please enter your name." }, 400);
+    if (!/^\+?\d{10,14}$/.test(guestPhone)) return c.json({ error: "Please enter a valid phone number." }, 400);
+  }
 
   const db = createDb(c.env.DATABASE_URL);
   const ctx = await loadVenue(db, body.slug);
@@ -94,12 +100,14 @@ booking.post("/api/bookings", async (c) => {
   const check = checkBooking(body.date, Number(body.start), Number(body.slots), ctx.hours.get(isDate(body.date) ? weekdayOf(body.date) : -1), ctx.v.slotMinutes, ctx.rules, Date.now());
   if (!check.ok) return c.json({ error: check.error }, 400);
 
-  const [{ n }] = await db.select({ n: count() }).from(bookings).where(and(eq(bookings.customerId, session.user.id), eq(bookings.status, "awaiting_payment"), gt(bookings.endsAt, new Date())));
-  if (n >= MAX_OPEN_REQUESTS) return c.json({ error: `You have ${MAX_OPEN_REQUESTS} bookings waiting for payment. Pay one or wait for the venue to confirm.` }, 429);
+  if (session) {
+    const [{ n }] = await db.select({ n: count() }).from(bookings).where(and(eq(bookings.customerId, session.user.id), eq(bookings.status, "awaiting_payment"), gt(bookings.endsAt, new Date())));
+    if (n >= MAX_OPEN_REQUESTS) return c.json({ error: `You have ${MAX_OPEN_REQUESTS} bookings waiting for payment. Pay one or wait for the venue to confirm.` }, 429);
+  } // guests: no limit (owner decision 2026-12-26)
 
   try {
     const [row] = await db.insert(bookings).values({
-      businessId: ctx.v.businessId, venueId: ctx.v.id, unitId: unit.id, customerId: session.user.id,
+      businessId: ctx.v.businessId, venueId: ctx.v.id, unitId: unit.id, customerId: session?.user.id ?? null, guestName, guestPhone,
       startsAt: check.startsAt, endsAt: check.endsAt, status: "awaiting_payment", price: check.price,
     }).returning({ id: bookings.id });
     return c.json({ id: row.id, status: "awaiting_payment", price: check.price, startsAt: check.startsAt.toISOString(), endsAt: check.endsAt.toISOString() }, 201);
@@ -107,4 +115,25 @@ booking.post("/api/bookings", async (c) => {
     if (pgCode(e) === "23P01") return c.json({ error: "Someone just booked that time. Please pick another." }, 409);
     throw e;
   }
+});
+
+// "My bookings". Signed in: every booking on the account. Guests send the ids this browser remembers and get only those not yet finished.
+booking.post("/api/bookings/mine", async (c) => {
+  const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
+  const body = (await c.req.json().catch(() => null)) as { ids?: unknown } | null;
+  const ids = (Array.isArray(body?.ids) ? body!.ids : []).filter((x): x is string => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 50);
+  if (!session && ids.length === 0) return c.json({ bookings: [] });
+  const db = createDb(c.env.DATABASE_URL);
+  const guestPart = ids.length ? and(inArray(bookings.id, ids), gt(bookings.endsAt, new Date())) : undefined;
+  const where = session ? (guestPart ? or(eq(bookings.customerId, session.user.id), guestPart) : eq(bookings.customerId, session.user.id)) : guestPart;
+  const rows = await db
+    .select({ id: bookings.id, venueName: venues.name, venueSlug: venues.slug, unitName: venueUnits.name, startsAt: bookings.startsAt, endsAt: bookings.endsAt, status: bookings.status, price: bookings.price })
+    .from(bookings)
+    .innerJoin(venues, eq(venues.id, bookings.venueId))
+    .innerJoin(venueUnits, eq(venueUnits.id, bookings.unitId))
+    .where(and(where, ne(bookings.status, "blocked")))
+    .orderBy(desc(bookings.startsAt))
+    .limit(100);
+  c.header("cache-control", "no-store");
+  return c.json({ bookings: rows.map((r) => ({ ...r, startsAt: r.startsAt.toISOString(), endsAt: r.endsAt.toISOString() })) });
 });

@@ -41,6 +41,7 @@ const spa = (c: { env: Env; req: { url: string } }) => c.env.ASSETS.fetch(new Re
 
 // Sign-in page is the React app.
 app.get("/signin", (c) => spa(c));
+app.get("/bookings", (c) => spa(c));
 
 app.get("/api/me", async (c) => {
   const s = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });

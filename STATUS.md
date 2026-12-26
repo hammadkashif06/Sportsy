@@ -30,8 +30,14 @@ Current focus: pitch prototype for venue owners. Scope and build order: `docs/PI
 ## In progress
 Screens 2 and 3 and the booking APIs are pushed but NOT yet tested against the live Neon database (the sandbox cannot reach it). Also untested live: owner flow (`/owner`, `/owner/venues/new`; Neon has 1 venue, 0 bookings on 2026-12-26). Hammad to test live: open `/v/<slug>/date`, pick a date, pick hours, Book; check the row in `bookings` and that booking the same hours again shows "Someone just booked that time". If the insert fails, check the exclusion-violation handling (`23P01`) in `src/routes/booking.ts` first. Tick step 4 in `docs/PITCH.md` after the live test.
 
+## Done 2026-12-26: guest booking (new account design, step 2 of 7)
+- Booking without an account: `POST /api/bookings` takes `guestName` + `guestPhone` when signed out (no booking limit for guests). Signed-in people book as their account (limit of 5 unpaid stays). Client: `web/src/components/booking/GuestSheet.tsx` (details sheet), `web/src/lib/guest.ts` (browser remembers guest booking ids and details in localStorage).
+- `/bookings` page (`MyBookings.tsx`, link "My bookings" in the top bar): `POST /api/bookings/mine` returns everything for a signed-in account, or for guests only the remembered bookings that have not finished yet. Guests see the sign-up nudge.
+- Tested with Chromium (puppeteer-core) against a mock API: sheet, submit, saved id, bookings page, phone and desktop. NOT tested against live Neon.
+- Still to do from the new direction: username step, sign-out button, remove the role choice on sign-in, "Open a venue" in Settings, email + password sign-in, roles and invitations, owner dashboard.
+
 ## Next
-0. Migration 0002 applied to Neon 2026-12-26 (username, guest_name/guest_phone, business_roles, invitations, business_members.role_id; existing business got an Owner role). Code not changed yet. NEW DIRECTION (2026-12-26, see `docs/DECISIONS.md`): guest booking, no role choice at sign-in, usernames, open a venue from Settings, invitations with custom roles, sign-out, email sign-in. Do this before search and the dashboard.
+0. Migration 0002 applied to Neon 2026-12-26 (username, guest_name/guest_phone, business_roles, invitations, business_members.role_id; existing business got an Owner role). NEW DIRECTION (2026-12-26, see `docs/DECISIONS.md`): guest booking, no role choice at sign-in, usernames, open a venue from Settings, invitations with custom roles, sign-out, email sign-in. Do this before search and the dashboard.
 1. Live test of the booking flow (above), then fix anything it shows.
 2. Search page with filters (pitch step 5) and seed demo venues so results are never empty.
 3. Owner dashboard (pitch step 6): bookings list, "payment received", block a slot, totals. Blocked slots are `bookings` rows with status `blocked`.

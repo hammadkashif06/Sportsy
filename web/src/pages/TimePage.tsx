@@ -3,6 +3,8 @@ import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-
 import { CheckCircle2, MapPin, Phone, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BookingShell, PageMessage } from "@/components/booking/BookingShell";
+import { GuestSheet } from "@/components/booking/GuestSheet";
+import { rememberBooking, saveGuest, savedGuest } from "@/lib/guest";
 import { createBooking, dayLabel, getDay, getVenue, hour12, pkr, rangeText, type BookingResult, type DaySlot, type DayView, type Venue } from "@/lib/api";
 
 const PARTS = [{ name: "Night", from: 0 }, { name: "Morning", from: 360 }, { name: "Afternoon", from: 720 }, { name: "Evening", from: 1080 }];
@@ -53,7 +55,11 @@ export function TimePage() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<BookingResult | null>(null);
   const [tries, setTries] = useState(0);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [askGuest, setAskGuest] = useState(false);
+  const [guestError, setGuestError] = useState("");
 
+  useEffect(() => { fetch("/api/me").then((r) => setSignedIn(r.ok)).catch(() => setSignedIn(false)); }, []);
   useEffect(() => { getVenue(slug).then(setVenue).catch((e) => setError(e.message)); }, [slug]);
   useEffect(() => {
     if (!date) return;
@@ -96,20 +102,24 @@ export function TimePage() {
     setSel({ i, n: 1 }); // anywhere else starts a new choice
   }
 
-  async function book() {
+  async function book(guest?: { name: string; phone: string }) {
     if (!day || !sel || !unit) return;
+    if (signedIn === null) return;
+    if (!signedIn && !guest) return setAskGuest(true);
     const start = day.slots[sel.i].start;
     setBusy(true);
     setBookError("");
-    const r = await createBooking({ slug, unitId: unit.id, date, start, slots: sel.n });
+    setGuestError("");
+    const r = await createBooking({ slug, unitId: unit.id, date, start, slots: sel.n, guestName: guest?.name, guestPhone: guest?.phone });
     setBusy(false);
-    if (r.ok) return setDone(r.booking);
-    if (r.status === 401) {
-      const back = `/v/${slug}/time?date=${date}&unit=${unit.id}&start=${start}&n=${sel.n}`;
-      return navigate(`/signin?next=${encodeURIComponent(back)}`);
+    if (r.ok) {
+      if (guest) { rememberBooking(r.booking.id); saveGuest(guest); }
+      setAskGuest(false);
+      return setDone(r.booking);
     }
+    if (r.status === 409) { setAskGuest(false); setTries((t) => t + 1); } // someone took it: reload the rings
+    if (askGuest && r.status !== 409) return setGuestError(r.error);
     setBookError(r.error);
-    if (r.status === 409) setTries((t) => t + 1); // someone took it: reload the rings
   }
 
   /* ----- Request sent ----- */
@@ -154,7 +164,7 @@ export function TimePage() {
       title={dayLabel(date)} subtitle={`${venue.name}${unit ? `, ${unit.name}` : ""}`} venueName={venue.name} onBack={goDate}
       summary={{
         label: count ? `${count} ${unitsWord}` : "Time", value: count ? `${rangeText(first.start, endMin)}, ${pkr(total)}` : "Select a start time",
-        action: "Book", disabled: !count || !day, busy, onAction: book,
+        action: "Book", disabled: !count || !day || signedIn === null, busy: busy && !askGuest, onAction: () => book(),
       }}
     >
       <div className="mx-auto max-w-[460px] lg:mx-0 lg:max-w-[500px]">
@@ -205,6 +215,8 @@ export function TimePage() {
         {bookError && <p role="alert" className="mt-4 rounded-xl border border-line bg-card px-4 py-3 text-sm" style={{ color: "var(--danger)" }}>{bookError}</p>}
         {!day && !error && <span className="sr-only" aria-live="polite">Loading</span>}
       </div>
+      {askGuest && <GuestSheet initial={savedGuest()} busy={busy} error={guestError} onClose={() => setAskGuest(false)} onSubmit={(d) => book(d)}
+        signInHref={`/signin?next=${encodeURIComponent(`/v/${slug}/time?date=${date}&unit=${unit?.id ?? ""}&start=${day?.slots[sel?.i ?? 0]?.start ?? 0}&n=${sel?.n ?? 1}`)}`} />}
     </BookingShell>
   );
 }
