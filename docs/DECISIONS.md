@@ -68,3 +68,5 @@ Newest at the bottom. One line each: decision, then why.
 
 - 2026-12-26 Email sign-in uses Better Auth with PBKDF2 hashing via WebCrypto at 15,000 rounds. Why: free Workers plan gives 10 ms CPU per request and the default scrypt would exceed it; weaker per-guess cost is accepted for the pitch. No email verification until a domain exists.
 - 2026-12-26 Usernames: lowercase letters, digits, underscore, 3 to 20 characters, unique, cannot be changed after set. Google users choose it right after first sign-in.
+
+- 2026-12-26 Team permissions are four keys (see bookings, manage bookings, edit venue, manage team); roles are per business and editable, the Owner role is fixed and cannot be given by invitation. Invitations are accepted from the invited person's Settings page. Why: simplest model that matches the owner's request for built-in but fully customizable roles.

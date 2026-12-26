@@ -45,7 +45,7 @@ Agreed look and booking flow: `DESIGN.md`. Steps 4 to 6 should follow it.
 - [ ] 3. Owner venue setup with photo upload and public venue page at `/v/<slug>`.
 - [ ] 4. Slot grid and booking flow. Built 2026-12-25 (screens 2 and 3, booking APIs); tick after Hammad's live test.
 - [ ] 5. Search page with filters and seed data.
-- [ ] 6. Owner dashboard: bookings, payment received, block slot, totals.
+- [ ] 6. Owner dashboard: bookings, payment received, block slot, totals. Built 2026-12-26 (plus team roles and invitations); tick after Hammad's live test.
 - [ ] 7. Demo accounts, polish, phone-first check, rehearse the demo.
 
 ## Needs from the owner

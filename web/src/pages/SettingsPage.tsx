@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TopBar } from "@/components/TopBar";
 
+interface Inv { id: string; venueName: string; role: string; by: string }
 interface Me { name: string; email: string; username: string | null; hasVenue: boolean }
 
 function Item({ Icon, title, text, to, href }: { Icon: typeof Store; title: string; text: string; to?: string; href?: string }) {
@@ -23,6 +24,14 @@ export function SettingsPage() {
   const navigate = useNavigate();
   const [me, setMe] = useState<Me | null>(null);
   const [busy, setBusy] = useState(false);
+  const [invs, setInvs] = useState<Inv[]>([]);
+  const loadInvs = () => fetch("/api/invitations").then((r) => r.json()).then((d) => setInvs(d.invitations)).catch(() => {});
+  useEffect(() => { loadInvs(); }, []);
+  async function answer(id: string, action: "accept" | "decline") {
+    await fetch(`/api/invitations/${id}/${action}`, { method: "POST" });
+    loadInvs();
+    fetch("/api/me").then((r) => r.json()).then((d) => d?.user && setMe(d.user));
+  }
 
   useEffect(() => {
     fetch("/api/me").then((r) => (r.ok ? r.json() : null)).then((d) => (!d?.user ? location.replace("/signin") : !d.user.username ? location.replace("/username") : setMe(d.user))).catch(() => {});
@@ -50,6 +59,14 @@ export function SettingsPage() {
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand text-xl font-semibold text-bg dark:bg-sel dark:text-brand">{me.name.slice(0, 1).toUpperCase()}</span>
               <div className="min-w-0"><p className="truncate text-base font-semibold">{me.name}</p><p className="truncate text-sm text-muted">@{me.username} · {me.email}</p></div>
             </div>
+
+            {invs.map((i) => (
+              <div key={i.id} className="mt-4 rounded-2xl border border-[var(--pick-stroke)] bg-[var(--pick-fill)] p-4">
+                <p className="text-[15px] font-semibold">{i.by} invited you to {i.venueName}</p>
+                <p className="mt-0.5 text-sm text-muted">Role: {i.role}</p>
+                <div className="mt-3 flex gap-2"><Button className="h-10 flex-1 px-3 text-sm" onClick={() => answer(i.id, "accept")}>Accept</Button><Button variant="outline" className="h-10 flex-1 px-3 text-sm" onClick={() => answer(i.id, "decline")}>Decline</Button></div>
+              </div>
+            ))}
 
             <div className="mt-4 space-y-3">
               <Item Icon={CalendarDays} title="My bookings" text="Upcoming bookings and your full history." to="/bookings" />

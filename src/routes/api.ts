@@ -7,6 +7,12 @@ import type { Env } from "../index";
 export const api = new Hono<{ Bindings: Env }>();
 
 // Public venue details used by the venue page.
+api.get("/api/areas", async (c) => {
+  const rows = await createDb(c.env.DATABASE_URL).select({ id: areas.id, name: areas.name, city: areas.city }).from(areas).orderBy(areas.name);
+  c.header("cache-control", "public, max-age=3600");
+  return c.json({ areas: rows });
+});
+
 api.get("/api/venues/:slug", async (c) => {
   const db = createDb(c.env.DATABASE_URL);
   const [v] = await db.select().from(venues).where(eq(venues.slug, c.req.param("slug"))).limit(1);
