@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { Ban, CalendarDays, CheckCircle2, CircleDollarSign, Clock, ExternalLink, Phone, Wallet } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { Ban, CalendarDays, CheckCircle2, CircleDollarSign, Clock, ExternalLink, Phone, Settings, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, Chip, PageFrame, fieldClass } from "@/components/PageFrame";
 import { Team } from "@/pages/owner/Team";
-import { pkr } from "@/lib/api";
+import { payWithin, pkr } from "@/lib/api";
 
 export interface DashData {
   venue: { name: string; slug: string; slotMinutes: number };
-  role: string; can: { manage: boolean; team: boolean };
+  role: string; can: { manage: boolean; team: boolean; edit: boolean };
   stats: { totalBookings: number; revenue: number; monthRevenue: number; awaiting: number };
-  bookings: { id: string; unit: string; startsAt: string; endsAt: string; status: string; price: number; customer: { name: string; username: string | null; phone: string | null } | null }[];
+  bookings: { id: string; unit: string; unitId: string; expiresAt: string | null; startsAt: string; endsAt: string; status: string; price: number; customer: { name: string; username: string | null; phone: string | null } | null }[];
 }
 type Booking = DashData["bookings"][number];
 
@@ -28,7 +28,7 @@ function Stat({ Icon, label, value }: { Icon: typeof Wallet; label: string; valu
   );
 }
 
-function BookingRow({ b, can, busy, onAct }: { b: Booking; can: boolean; busy: boolean; onAct: (id: string, status: string) => void }) {
+function BookingRow({ b, can, busy, onAct, onMove, onExpiry }: { b: Booking; can: boolean; busy: boolean; onAct: (id: string, status: string) => void; onMove: (b: Booking) => void; onExpiry: (id: string, minutes: number | null) => void }) {
   const blocked = b.status === "blocked";
   const past = new Date(b.endsAt).getTime() <= Date.now();
   return (
@@ -52,10 +52,23 @@ function BookingRow({ b, can, busy, onAct }: { b: Booking; can: boolean; busy: b
         <span>{dayText(b.startsAt)} · {timeText(b)} · <span className="text-muted">{b.unit}</span></span>
         {!blocked && <span className="font-semibold">{pkr(b.price)}</span>}
       </div>
+      {b.status === "awaiting_payment" && !past && <p className="mt-1 text-sm font-medium" style={{ color: "var(--cta)" }}>{payWithin(b.expiresAt)}</p>}
       {can && !past && (b.status === "awaiting_payment" || b.status === "confirmed" || blocked) && (
         <div className="mt-3 flex gap-2 border-t border-line pt-3">
           {b.status === "awaiting_payment" && <Button className="h-10 flex-1 px-3 text-sm" disabled={busy} onClick={() => onAct(b.id, "confirmed")}><CheckCircle2 size={16} className="mr-1.5" />Mark paid</Button>}
           <Button variant="outline" className="h-10 flex-1 px-3 text-sm" disabled={busy} onClick={() => onAct(b.id, "cancelled")}>{blocked ? "Unblock" : "Cancel booking"}</Button>
+        </div>
+      )}
+      {can && !past && !blocked && (b.status === "awaiting_payment" || b.status === "confirmed") && (
+        <div className="mt-2 flex gap-2">
+          <Button variant="outline" className="h-10 flex-1 px-3 text-sm" disabled={busy} onClick={() => onMove(b)}>Change time</Button>
+          {b.status === "awaiting_payment" && (
+            <select aria-label="Payment window" className="h-10 flex-1 rounded-xl border border-line bg-card px-2 text-sm" value="" disabled={busy}
+              onChange={(e) => { const v = e.target.value; if (v) onExpiry(b.id, v === "none" ? null : Number(v)); }}>
+              <option value="">Hold for...</option>
+              <option value="60">1 hour</option><option value="240">4 hours</option><option value="1440">1 day</option><option value="2880">2 days</option><option value="10080">7 days</option><option value="none">No deadline</option>
+            </select>
+          )}
         </div>
       )}
     </li>
@@ -97,6 +110,42 @@ function BlockSheet({ data, slug, onClose, onDone }: { data: DashData; slug: str
   );
 }
 
+function MoveSheet({ b, data, slug, onClose, onDone }: { b: Booking; data: DashData; slug: string; onClose: () => void; onDone: () => void }) {
+  const step = data.venue.slotMinutes;
+  const pk = (iso: string) => new Date(new Date(iso).getTime() + 5 * 3600e3); // Karachi wall time as UTC fields
+  const s0 = pk(b.startsAt);
+  const [units, setUnits] = useState<{ id: string; name: string }[]>([]);
+  const [f, setF] = useState({ date: s0.toISOString().slice(0, 10), unitId: b.unitId, start: String(s0.getUTCHours() * 60 + s0.getUTCMinutes()), slots: String(Math.max(1, Math.round((+new Date(b.endsAt) - +new Date(b.startsAt)) / 60000 / step))) });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => { fetch(`/api/venues/${slug}`).then((r) => r.json()).then((v) => setUnits(v.units)); }, [slug]);
+  const starts = Array.from({ length: Math.floor(1440 / step) }, (_, i) => i * step);
+  const label = (m: number) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "am" : "pm"}`;
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((v) => ({ ...v, [k]: e.target.value }));
+  async function submit(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true); setError("");
+    const r = await fetch(`/api/owner/venues/${slug}/bookings/${b.id}/move`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ unitId: f.unitId, date: f.date, start: Number(f.start), slots: Number(f.slots) }) });
+    if (r.ok) return onDone();
+    setError((await r.json().catch(() => ({}))).error ?? "Could not move this booking."); setBusy(false);
+  }
+  return (
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
+      <form onClick={(e) => e.stopPropagation()} onSubmit={submit} role="dialog" aria-modal="true" aria-label="Change time" className="w-full max-w-md rounded-t-3xl border border-line bg-card p-6 sm:rounded-3xl">
+        <h2 className="text-lg font-semibold">Change time</h2>
+        <p className="mt-1 text-sm text-muted">{b.customer?.name}. The customer sees the new time on their booking.</p>
+        <div className="mt-5 grid grid-cols-2 gap-4">
+          <label className="col-span-2 block text-sm font-medium">Date<input className={fieldClass} type="date" value={f.date} onChange={set("date")} required /></label>
+          {units.length > 1 && <label className="col-span-2 block text-sm font-medium">Hall or pitch<select className={fieldClass} value={f.unitId} onChange={set("unitId")}>{units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>}
+          <label className="block text-sm font-medium">From<select className={fieldClass} value={f.start} onChange={set("start")}>{starts.map((m) => <option key={m} value={m}>{label(m)}</option>)}</select></label>
+          <label className="block text-sm font-medium">Slots<select className={fieldClass} value={f.slots} onChange={set("slots")}>{[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n} × {step} min</option>)}</select></label>
+        </div>
+        {error && <p role="alert" className="mt-3 text-sm" style={{ color: "var(--danger)" }}>{error}</p>}
+        <div className="mt-5 flex gap-3"><Button type="button" variant="outline" className="flex-1" onClick={onClose}>Cancel</Button><Button type="submit" className="flex-1" disabled={busy}>{busy ? "Saving..." : "Save"}</Button></div>
+      </form>
+    </div>
+  );
+}
+
 export function Dashboard() {
   const { slug = "" } = useParams();
   const [data, setData] = useState<DashData | null>(null);
@@ -105,6 +154,7 @@ export function Dashboard() {
   const [filter, setFilter] = useState<"awaiting" | "upcoming" | "past">("awaiting");
   const [busyId, setBusyId] = useState("");
   const [block, setBlock] = useState(false);
+  const [moving, setMoving] = useState<Booking | null>(null);
   const [actError, setActError] = useState("");
 
   const load = useCallback(() => {
@@ -123,6 +173,13 @@ export function Dashboard() {
     setBusyId(""); load();
   }
 
+  async function setExpiry(id: string, minutes: number | null) {
+    setBusyId(id); setActError("");
+    const r = await fetch(`/api/owner/venues/${slug}/bookings/${id}/expiry`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ minutes }) });
+    if (!r.ok) setActError((await r.json().catch(() => ({}))).error ?? "Could not update.");
+    setBusyId(""); load();
+  }
+
   if (error) return <PageFrame title="Venue" back="/owner"><p className="mt-8 text-sm text-muted">{error}</p></PageFrame>;
   if (!data) return <PageFrame title="Venue" back="/owner"><p className="mt-8 text-sm text-muted">Loading...</p></PageFrame>;
 
@@ -135,7 +192,10 @@ export function Dashboard() {
 
   return (
     <PageFrame title={data.venue.name} subtitle={`Your role: ${data.role}`} back="/owner" width="max-w-4xl"
-      actions={<Button asChild variant="outline" className="hidden h-10 px-4 text-sm sm:inline-flex"><a href={`/v/${data.venue.slug}`}><ExternalLink size={15} className="mr-1.5" />View page</a></Button>}>
+      actions={<div className="flex gap-2">
+        {data.can.edit && <Button asChild variant="outline" className="h-10 px-3 text-sm sm:px-4"><Link to={`/owner/${data.venue.slug}/settings`}><Settings size={15} className="sm:mr-1.5" /><span className="hidden sm:inline">Settings</span></Link></Button>}
+        <Button asChild variant="outline" className="hidden h-10 px-4 text-sm sm:inline-flex"><a href={`/v/${data.venue.slug}`}><ExternalLink size={15} className="mr-1.5" />View page</a></Button>
+      </div>}>
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat Icon={CalendarDays} label="Confirmed bookings" value={String(data.stats.totalBookings)} />
         <Stat Icon={CircleDollarSign} label="Revenue" value={pkr(data.stats.revenue)} />
@@ -160,11 +220,12 @@ export function Dashboard() {
           {list.length === 0 ? (
             <Card className="mt-4 py-10 text-center text-sm text-muted">{filter === "awaiting" ? "No bookings are waiting for payment." : filter === "upcoming" ? "No upcoming bookings yet." : "Nothing here yet."}</Card>
           ) : (
-            <ul className="mt-4 grid gap-3 md:grid-cols-2">{list.map((b) => <BookingRow key={b.id} b={b} can={data.can.manage} busy={busyId === b.id} onAct={act} />)}</ul>
+            <ul className="mt-4 grid gap-3 md:grid-cols-2">{list.map((b) => <BookingRow key={b.id} b={b} can={data.can.manage} busy={busyId === b.id} onAct={act} onMove={setMoving} onExpiry={setExpiry} />)}</ul>
           )}
         </>
       ) : <Team slug={slug} />}
 
+      {moving && <MoveSheet b={moving} data={data} slug={slug} onClose={() => setMoving(null)} onDone={() => { setMoving(null); load(); }} />}
       {block && <BlockSheet data={data} slug={slug} onClose={() => setBlock(false)} onDone={() => { setBlock(false); load(); }} />}
     </PageFrame>
   );

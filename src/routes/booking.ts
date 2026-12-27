@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, count, desc, eq, gt, inArray, lt, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNotNull, lt, lte, ne, or } from "drizzle-orm";
 import { createAuth } from "../auth";
 import { createDb, type Db } from "../db/client";
 import { bookings, openingHours, priceRules, venues, venueUnits } from "../db/schema";
@@ -11,7 +11,22 @@ export const booking = new Hono<{ Bindings: Env }>();
 
 const MAX_OPEN_REQUESTS = 5; // unpaid bookings one customer can hold at once (no hold timer in the pitch)
 
+// Unpaid requests whose payment window has passed are released (checked whenever bookings are read or written; no timer needed).
+export async function expireStale(db: Db) {
+  await db.update(bookings).set({ status: "cancelled" }).where(and(eq(bookings.status, "awaiting_payment"), isNotNull(bookings.expiresAt), lte(bookings.expiresAt, new Date())));
+}
+
+// Venue booking limits (length and how far ahead). Owners are not held to these.
+export function limitError(v: { minSlots: number; maxSlots: number; maxAdvanceDays: number; slotMinutes: number }, date: string, slots: number, now: number): string | null {
+  const per = v.slotMinutes === 60 ? "hour" : `${v.slotMinutes}-minute slot`;
+  if (slots < v.minSlots) return `This venue needs at least ${v.minSlots} ${per}${v.minSlots === 1 ? "" : "s"} per booking.`;
+  if (slots > v.maxSlots) return `This venue allows at most ${v.maxSlots} ${per}${v.maxSlots === 1 ? "" : "s"} per booking.`;
+  if (isDate(date) && date > addDays(todayStr(now), v.maxAdvanceDays)) return `You can book up to ${v.maxAdvanceDays} days ahead.`;
+  return null;
+}
+
 export async function loadVenue(db: Db, slug: string) {
+  await expireStale(db);
   const [v] = await db.select().from(venues).where(eq(venues.slug, slug)).limit(1);
   if (!v || !v.published) return null;
   const [units, hrs, prices] = await Promise.all([
@@ -99,6 +114,8 @@ booking.post("/api/bookings", async (c) => {
 
   const check = checkBooking(body.date, Number(body.start), Number(body.slots), ctx.hours.get(isDate(body.date) ? weekdayOf(body.date) : -1), ctx.v.slotMinutes, ctx.rules, Date.now());
   if (!check.ok) return c.json({ error: check.error }, 400);
+  const limit = limitError(ctx.v, body.date, Number(body.slots), Date.now());
+  if (limit) return c.json({ error: limit }, 400);
 
   if (session) {
     const [{ n }] = await db.select({ n: count() }).from(bookings).where(and(eq(bookings.customerId, session.user.id), eq(bookings.status, "awaiting_payment"), gt(bookings.endsAt, new Date())));
@@ -109,8 +126,9 @@ booking.post("/api/bookings", async (c) => {
     const [row] = await db.insert(bookings).values({
       businessId: ctx.v.businessId, venueId: ctx.v.id, unitId: unit.id, customerId: session?.user.id ?? null, guestName, guestPhone,
       startsAt: check.startsAt, endsAt: check.endsAt, status: "awaiting_payment", price: check.price,
-    }).returning({ id: bookings.id });
-    return c.json({ id: row.id, status: "awaiting_payment", price: check.price, startsAt: check.startsAt.toISOString(), endsAt: check.endsAt.toISOString() }, 201);
+      expiresAt: new Date(Date.now() + ctx.v.paymentWindowMinutes * 60000),
+    }).returning({ id: bookings.id, expiresAt: bookings.expiresAt });
+    return c.json({ id: row.id, status: "awaiting_payment", price: check.price, expiresAt: row.expiresAt?.toISOString() ?? null, startsAt: check.startsAt.toISOString(), endsAt: check.endsAt.toISOString() }, 201);
   } catch (e) {
     if (pgCode(e) === "23P01") return c.json({ error: "Someone just booked that time. Please pick another." }, 409);
     throw e;
@@ -124,10 +142,11 @@ booking.post("/api/bookings/mine", async (c) => {
   const ids = (Array.isArray(body?.ids) ? body!.ids : []).filter((x): x is string => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 50);
   if (!session && ids.length === 0) return c.json({ bookings: [] });
   const db = createDb(c.env.DATABASE_URL);
+  await expireStale(db);
   const guestPart = ids.length ? and(inArray(bookings.id, ids), gt(bookings.endsAt, new Date())) : undefined;
   const where = session ? (guestPart ? or(eq(bookings.customerId, session.user.id), guestPart) : eq(bookings.customerId, session.user.id)) : guestPart;
   const rows = await db
-    .select({ id: bookings.id, venueName: venues.name, venueSlug: venues.slug, unitName: venueUnits.name, startsAt: bookings.startsAt, endsAt: bookings.endsAt, status: bookings.status, price: bookings.price })
+    .select({ id: bookings.id, venueName: venues.name, venueSlug: venues.slug, unitName: venueUnits.name, startsAt: bookings.startsAt, endsAt: bookings.endsAt, status: bookings.status, price: bookings.price, expiresAt: bookings.expiresAt, unitId: bookings.unitId, venuePhone: venues.phone, payment: venues.paymentInstructions })
     .from(bookings)
     .innerJoin(venues, eq(venues.id, bookings.venueId))
     .innerJoin(venueUnits, eq(venueUnits.id, bookings.unitId))
@@ -135,5 +154,46 @@ booking.post("/api/bookings/mine", async (c) => {
     .orderBy(desc(bookings.startsAt))
     .limit(100);
   c.header("cache-control", "no-store");
-  return c.json({ bookings: rows.map((r) => ({ ...r, startsAt: r.startsAt.toISOString(), endsAt: r.endsAt.toISOString() })) });
+  return c.json({ bookings: rows.map((r) => ({ ...r, startsAt: r.startsAt.toISOString(), endsAt: r.endsAt.toISOString(), expiresAt: r.expiresAt?.toISOString() ?? null })) });
+});
+
+// A customer (or a guest holding the booking id) may cancel or move a booking while it is unpaid and inside its payment window.
+async function editable(c: import("hono").Context<{ Bindings: Env }>, id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: c.json({ error: "Not found" }, 404) } as const;
+  const db = createDb(c.env.DATABASE_URL);
+  await expireStale(db);
+  const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
+  const [b] = await db.select().from(bookings).where(eq(bookings.id, id)).limit(1);
+  if (!b || (b.customerId && b.customerId !== session?.user.id)) return { error: c.json({ error: "Not found" }, 404) } as const;
+  if (b.status !== "awaiting_payment") return { error: c.json({ error: b.status === "confirmed" ? "This booking is confirmed. Contact the venue to change it." : "This booking is no longer active." }, 409) } as const;
+  return { db, b } as const;
+}
+
+booking.post("/api/bookings/:id/cancel", async (c) => {
+  const e = await editable(c, c.req.param("id"));
+  if ("error" in e) return e.error;
+  await e.db.update(bookings).set({ status: "cancelled" }).where(eq(bookings.id, e.b.id));
+  return c.json({ ok: true });
+});
+
+booking.post("/api/bookings/:id/change", async (c) => {
+  const e = await editable(c, c.req.param("id"));
+  if ("error" in e) return e.error;
+  const body = (await c.req.json().catch(() => null)) as { unitId?: string; date?: string; start?: number; slots?: number } | null;
+  if (!body || typeof body.date !== "string" || typeof body.unitId !== "string") return c.json({ error: "Invalid request" }, 400);
+  const [vr] = await e.db.select({ slug: venues.slug }).from(venues).where(eq(venues.id, e.b.venueId)).limit(1);
+  const ctx = await loadVenue(e.db, vr.slug);
+  const unit = ctx?.units.find((u) => u.id === body.unitId);
+  if (!ctx || !unit) return c.json({ error: "Unknown hall or pitch" }, 400);
+  const check = checkBooking(body.date, Number(body.start), Number(body.slots), ctx.hours.get(isDate(body.date) ? weekdayOf(body.date) : -1), ctx.v.slotMinutes, ctx.rules, Date.now());
+  if (!check.ok) return c.json({ error: check.error }, 400);
+  const limit = limitError(ctx.v, body.date, Number(body.slots), Date.now());
+  if (limit) return c.json({ error: limit }, 400);
+  try {
+    await e.db.update(bookings).set({ unitId: unit.id, startsAt: check.startsAt, endsAt: check.endsAt, price: check.price }).where(eq(bookings.id, e.b.id));
+  } catch (err) {
+    if (pgCode(err) === "23P01") return c.json({ error: "Someone just booked that time. Please pick another." }, 409);
+    throw err;
+  }
+  return c.json({ id: e.b.id, status: "awaiting_payment", price: check.price, expiresAt: e.b.expiresAt?.toISOString() ?? null });
 });

@@ -5,6 +5,7 @@ export interface Venue {
   paymentInstructions: string | null; slotMinutes: number; pricePerSlot: number;
   hours: { weekday: number; opens: string; closes: string }[];
   photos: string[]; units: { id: string; name: string }[];
+  paymentWindowMinutes: number; minSlots: number; maxSlots: number; maxAdvanceDays: number;
 }
 
 export async function getVenue(slug: string): Promise<Venue> {
@@ -35,7 +36,7 @@ export interface DayInfo { date: string; status: "past" | "closed" | "open" | "f
 export interface Availability { month: string; today: string; days: DayInfo[] }
 export interface DaySlot { start: number; state: "free" | "booked" | "closed"; price: number }
 export interface DayView { date: string; unitId: string; slotMinutes: number; open: { from: number; to: number } | null; slots: DaySlot[] }
-export interface BookingResult { id: string; status: string; price: number; startsAt: string; endsAt: string }
+export interface BookingResult { id: string; status: string; price: number; startsAt?: string; endsAt?: string; expiresAt?: string | null }
 
 async function getJson<T>(url: string, fail: string): Promise<T> {
   const r = await fetch(url, { cache: "no-store" });
@@ -91,7 +92,7 @@ export function rangeText(from: number, to: number) {
   return a.ap === b.ap ? `${t(a)} to ${t(b)} ${b.ap}` : `${t(a)} ${a.ap} to ${t(b)} ${b.ap}`;
 }
 
-export interface MyBooking { id: string; venueName: string; venueSlug: string; unitName: string; startsAt: string; endsAt: string; status: string; price: number }
+export interface MyBooking { id: string; venueName: string; venueSlug: string; unitName: string; unitId: string; startsAt: string; endsAt: string; status: string; price: number; expiresAt: string | null; venuePhone: string | null; payment: string | null }
 
 export async function getMyBookings(ids: string[]): Promise<MyBooking[]> {
   const r = await fetch("/api/bookings/mine", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids }) });
@@ -113,3 +114,32 @@ export async function getAreas(): Promise<Area[]> {
   const r = await fetch("/api/areas");
   return r.ok ? (await r.json()).areas : [];
 }
+
+async function post(url: string, body?: unknown): Promise<BookResponse> {
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
+    const d = await r.json().catch(() => ({}));
+    return r.ok ? { ok: true, booking: d } : { ok: false, status: r.status, error: d.error ?? "Something went wrong. Please try again." };
+  } catch {
+    return { ok: false, status: 0, error: "No connection. Please try again." };
+  }
+}
+
+export const cancelBooking = (id: string) => post(`/api/bookings/${id}/cancel`);
+export const changeBooking = (id: string, input: { unitId: string; date: string; start: number; slots: number }) => post(`/api/bookings/${id}/change`, input);
+
+// "Pay within 3 h" style text for an unpaid booking's deadline.
+export function payWithin(iso: string | null | undefined, now = Date.now()) {
+  if (!iso) return "No payment deadline";
+  const ms = new Date(iso).getTime() - now;
+  if (ms <= 0) return "Payment window ended";
+  const m = Math.round(ms / 60000);
+  if (m < 60) return `Pay within ${m} min`;
+  const h = Math.round(m / 60);
+  return h < 48 ? `Pay within ${h} hour${h === 1 ? "" : "s"}` : `Pay within ${Math.round(h / 24)} days`;
+}
+
+export const waLink = (phone: string) => {
+  const d = phone.replace(/\D/g, "");
+  return `https://wa.me/${d.startsWith("0") ? "92" + d.slice(1) : d}`;
+};

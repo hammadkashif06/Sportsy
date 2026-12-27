@@ -56,8 +56,9 @@ export function DatePage() {
   const today = data?.today ?? clientToday();
   const byDate = useMemo(() => new Map((data?.days ?? []).map((d) => [d.date, d])), [data]);
   const canPrev = month > monthOf(today);
-  const canNext = month < addMonths(monthOf(today), 12);
+  const canNext = month < addMonths(monthOf(today), Math.min(12, Math.ceil((venue?.maxAdvanceDays ?? 365) / 30)));
   const unit = params.get("unit");
+  const change = params.get("change");
 
   if (!venue && error) return <PageMessage>{error}</PageMessage>;
   if (!venue) return <PageMessage>Loading...</PageMessage>;
@@ -69,11 +70,11 @@ export function DatePage() {
   return (
     <BookingShell
       title="Pick a date" subtitle={venue.name} venueName={venue.name}
-      onBack={() => navigate(`/v/${slug}`)}
+      onBack={() => navigate(change ? "/bookings" : `/v/${slug}`)}
       summary={{
         label: "Selected", value: selected ? dayLabel(selected) : "No date yet",
         action: "Choose time", disabled: !selected,
-        onAction: () => navigate(`/v/${slug}/time?date=${selected}${unit ? `&unit=${unit}` : ""}`),
+        onAction: () => navigate(`/v/${slug}/time?date=${selected}${unit ? `&unit=${unit}` : ""}${change ? `&change=${change}` : ""}`),
       }}
     >
       <div className="mx-auto max-w-[440px] lg:mx-0 lg:max-w-[520px]">

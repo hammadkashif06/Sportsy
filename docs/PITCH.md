@@ -50,3 +50,6 @@ Agreed look and booking flow: `DESIGN.md`. Steps 4 to 6 should follow it.
 
 ## Needs from the owner
 - Google OAuth credentials (guided when we reach step 2).
+
+## Booking rules (2026-12-27)
+Built: expiry of unpaid requests, per-venue limits, cancel/change by customer, move/cancel/hold by owner, pricing rules editor (`/owner/<slug>/settings`). Needs live testing.

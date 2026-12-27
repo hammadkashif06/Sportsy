@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-26 (docs cleaned; repo, Cloudflare and Neon verified in sync)
+Last updated: 2026-12-27 (booking rules built; migration 0003 applied to Neon)
 
 Current focus: pitch prototype for venue owners. Scope and build order: `docs/PITCH.md`.
 
@@ -26,6 +26,8 @@ Current focus: pitch prototype for venue owners. Scope and build order: `docs/PI
 - Screens 2 and 3 built (2026-12-25): date calendar with fill rings (`web/src/pages/DatePage.tsx`) and hour rings (`TimePage.tsx`), shared frame `components/booking/BookingShell.tsx`; routes `/v/:slug/date` and `/v/:slug/time`. Responsive (phone bottom bar, desktop side card), light and dark, checked at 390/820/1440 px. Hall/pitch choice is a row of chips on screen 3. After "Book" a "Request sent" view shows total, status and the venue's payment details.
 - Booking APIs: `GET /api/venues/:slug/availability?month=YYYY-MM`, `GET /api/venues/:slug/day?date=&unit=`, `POST /api/bookings` (signed-in only; 409 on overlap through `bookings_no_overlap`; max 5 unpaid requests per customer; 400 outside hours or in the past). Slot logic is pure and tested in `src/slots.ts` (Pakistan time, UTC+5). Booking while signed out goes to `/signin?next=...`; `/me` returns the person to the same hours via cookie `sportsy_next`.
 - Testing done: pure logic tests, plus Chromium runs of the whole flow against a mock API that reuses `src/slots.ts` (selection rules, sign-in round trip, double-booking message, closed days, limited hours).
+
+- Booking rules built (2026-12-27, migration 0003 applied to Neon): unpaid requests expire (venue payment window, owner can change one booking's hold); venue min/max booking length and advance-booking limit enforced on the server; customer can cancel or change an unpaid booking inside the window (My bookings); owner can move, cancel or hold any booking (dashboard "Change time"); customer sees venue phone and WhatsApp after booking; owner venue settings page `/owner/<slug>/settings` (payment window, limits, pricing rules by day and time). Confirmation is shown on the My bookings page only (no push or email yet). Not yet checked on the live site; screens only typechecked and built.
 
 ## In progress
 Screens 2 and 3 and the booking APIs are pushed but NOT yet tested against the live Neon database (the sandbox cannot reach it). Also untested live: owner flow (`/owner`, `/owner/venues/new`; Neon has 1 venue, 0 bookings on 2026-12-26). Hammad to test live: open `/v/<slug>/date`, pick a date, pick hours, Book; check the row in `bookings` and that booking the same hours again shows "Someone just booked that time". If the insert fails, check the exclusion-violation handling (`23P01`) in `src/routes/booking.ts` first. Tick step 4 in `docs/PITCH.md` after the live test.

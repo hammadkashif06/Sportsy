@@ -147,6 +147,10 @@ export const venues = pgTable("venues", {
   paymentInstructions: text("payment_instructions"), // bank / Easypaisa / JazzCash details shown to customers
   slotMinutes: integer("slot_minutes").notNull().default(60),
   published: boolean("published").notNull().default(true),
+  paymentWindowMinutes: integer("payment_window_minutes").notNull().default(240), // unpaid requests expire after this
+  minSlots: integer("min_slots").notNull().default(1),
+  maxSlots: integer("max_slots").notNull().default(6),
+  maxAdvanceDays: integer("max_advance_days").notNull().default(90),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -214,6 +218,7 @@ export const bookings = pgTable("bookings", {
   endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
   status: bookingStatus("status").notNull().default("awaiting_payment"),
   price: integer("price").notNull().default(0), // PKR
+  expiresAt: timestamp("expires_at", { withTimezone: true }), // unpaid requests are released after this
   guestName: text("guest_name"), // set when booked without an account
   guestPhone: text("guest_phone"),
   customerNote: text("customer_note"),

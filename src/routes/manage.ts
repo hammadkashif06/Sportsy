@@ -3,9 +3,9 @@ import type { Context } from "hono";
 import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { createAuth } from "../auth";
 import { createDb, type Db } from "../db/client";
-import { bookings, businessMembers, businessRoles, invitations, user, venues, venueUnits } from "../db/schema";
+import { bookings, businessMembers, businessRoles, invitations, priceRules, user, venues, venueUnits } from "../db/schema";
 import { checkBooking, isDate, weekdayOf } from "../slots";
-import { loadVenue } from "./booking";
+import { expireStale, loadVenue } from "./booking";
 import { normalizeUsername } from "../username";
 import type { Env } from "../index";
 
@@ -38,6 +38,7 @@ async function access(c: Ctx, slug: string) {
   const u = await me(c);
   if (!u) return { error: c.json({ error: "Sign in first" }, 401) } as const;
   const db = createDb(c.env.DATABASE_URL);
+  await expireStale(db);
   const [v] = await db.select().from(venues).where(eq(venues.slug, slug)).limit(1);
   if (!v) return { error: c.json({ error: "Not found" }, 404) } as const;
   const [m] = await db
@@ -89,7 +90,7 @@ manage.get("/api/owner/venues/:slug/bookings", async (c) => {
   if (!a.can("bookings.view")) return forbid(c);
   const rows = await a.db
     .select({
-      id: bookings.id, unit: venueUnits.name, startsAt: bookings.startsAt, endsAt: bookings.endsAt, status: bookings.status, price: bookings.price,
+      id: bookings.id, unit: venueUnits.name, unitId: bookings.unitId, expiresAt: bookings.expiresAt, startsAt: bookings.startsAt, endsAt: bookings.endsAt, status: bookings.status, price: bookings.price,
       userName: user.name, username: user.username, guestName: bookings.guestName, guestPhone: bookings.guestPhone, createdAt: bookings.createdAt,
     })
     .from(bookings)
@@ -110,10 +111,10 @@ manage.get("/api/owner/venues/:slug/bookings", async (c) => {
   return c.json({
     venue: { name: a.v.name, slug: a.v.slug, slotMinutes: a.v.slotMinutes },
     role: a.m.roleName,
-    can: { manage: a.can("bookings.manage"), team: a.can("team.manage") },
+    can: { manage: a.can("bookings.manage"), team: a.can("team.manage"), edit: a.can("venue.edit") },
     stats,
     bookings: rows.map((r) => ({
-      id: r.id, unit: r.unit, startsAt: r.startsAt.toISOString(), endsAt: r.endsAt.toISOString(), status: r.status, price: r.price,
+      id: r.id, unit: r.unit, unitId: r.unitId, expiresAt: r.expiresAt?.toISOString() ?? null, startsAt: r.startsAt.toISOString(), endsAt: r.endsAt.toISOString(), status: r.status, price: r.price,
       customer: r.status === "blocked" ? null : { name: r.userName ?? r.guestName ?? "Guest", username: r.username ?? null, phone: r.guestPhone ?? null },
     })),
   });
@@ -130,10 +131,48 @@ manage.post("/api/owner/venues/:slug/bookings/:id", async (c) => {
   if (!row) return c.json({ error: "Not found" }, 404);
   if (row.status === "blocked" && status !== "cancelled") return c.json({ error: "Invalid status" }, 400);
   try {
-    await a.db.update(bookings).set({ status, confirmedAt: status === "confirmed" ? new Date() : null }).where(eq(bookings.id, row.id));
+    await a.db.update(bookings).set({ status, confirmedAt: status === "confirmed" ? new Date() : null, ...(status === "awaiting_payment" ? { expiresAt: new Date(Date.now() + a.v.paymentWindowMinutes * 60000) } : {}) }).where(eq(bookings.id, row.id));
   } catch {
     return c.json({ error: "That time is already taken by another booking." }, 409);
   }
+  return c.json({ ok: true });
+});
+
+// Owner or staff: move a booking to another time or hall/pitch, at any time.
+manage.post("/api/owner/venues/:slug/bookings/:id/move", async (c) => {
+  const a = await access(c, c.req.param("slug"));
+  if ("error" in a) return a.error;
+  if (!a.can("bookings.manage")) return forbid(c);
+  const b = (await c.req.json().catch(() => null)) as { unitId?: string; date?: string; start?: number; slots?: number } | null;
+  if (!b || typeof b.unitId !== "string" || typeof b.date !== "string" || !isDate(b.date)) return c.json({ error: "Invalid request" }, 400);
+  const [row] = await a.db.select().from(bookings).where(and(eq(bookings.id, c.req.param("id")), eq(bookings.venueId, a.v.id))).limit(1);
+  if (!row || row.status === "cancelled") return c.json({ error: "Not found" }, 404);
+  const ctx = await loadVenue(a.db, a.v.slug);
+  const unit = ctx?.units.find((u) => u.id === b.unitId);
+  if (!ctx || !unit) return c.json({ error: "Unknown hall or pitch" }, 400);
+  const check = checkBooking(b.date, Number(b.start), Number(b.slots), ctx.hours.get(weekdayOf(b.date)), ctx.v.slotMinutes, ctx.rules, Date.now());
+  if (!check.ok) return c.json({ error: check.error }, 400);
+  try {
+    await a.db.update(bookings).set({ unitId: unit.id, startsAt: check.startsAt, endsAt: check.endsAt, ...(row.status === "awaiting_payment" ? { price: check.price } : {}) }).where(eq(bookings.id, row.id));
+  } catch (e) {
+    const code = (e as { code?: string; cause?: { code?: string } })?.code ?? (e as { cause?: { code?: string } })?.cause?.code;
+    if (code === "23P01") return c.json({ error: "That time is already booked." }, 409);
+    throw e;
+  }
+  return c.json({ ok: true });
+});
+
+// Owner or staff: change how long this one unpaid booking is held (minutes from now; null = no expiry).
+manage.post("/api/owner/venues/:slug/bookings/:id/expiry", async (c) => {
+  const a = await access(c, c.req.param("slug"));
+  if ("error" in a) return a.error;
+  if (!a.can("bookings.manage")) return forbid(c);
+  const b = (await c.req.json().catch(() => null)) as { minutes?: number | null } | null;
+  const minutes = b?.minutes;
+  if (minutes !== null && !(Number.isInteger(minutes) && minutes! > 0 && minutes! <= 60 * 24 * 30)) return c.json({ error: "Invalid time" }, 400);
+  const [row] = await a.db.select().from(bookings).where(and(eq(bookings.id, c.req.param("id")), eq(bookings.venueId, a.v.id))).limit(1);
+  if (!row || row.status !== "awaiting_payment") return c.json({ error: "Only unpaid bookings have a payment window." }, 409);
+  await a.db.update(bookings).set({ expiresAt: minutes === null ? null : new Date(Date.now() + minutes! * 60000) }).where(eq(bookings.id, row.id));
   return c.json({ ok: true });
 });
 
@@ -299,5 +338,61 @@ manage.post("/api/invitations/:id/:action", async (c) => {
     await db.insert(businessMembers).values({ businessId: inv.businessId, userId: u.id, role: "staff", roleId: inv.roleId }).onConflictDoNothing();
   }
   await db.update(invitations).set({ status: action === "accept" ? "accepted" : "declined" }).where(eq(invitations.id, inv.id));
+  return c.json({ ok: true });
+});
+
+/* ---------- Venue settings: booking rules and pricing ---------- */
+const hhmm = (t: string) => t.slice(0, 5);
+
+manage.get("/api/owner/venues/:slug/settings", async (c) => {
+  const a = await access(c, c.req.param("slug"));
+  if ("error" in a) return a.error;
+  if (!a.can("venue.edit")) return forbid(c);
+  const rows = await a.db.select().from(priceRules).where(eq(priceRules.venueId, a.v.id));
+  // Rows with the same time range and price are shown as one rule covering several days.
+  const groups = new Map<string, { weekdays: number[] | null; from: string; to: string; price: number }>();
+  for (const r of rows) {
+    const key = `${r.fromTime}|${r.toTime}|${r.price}`;
+    const g = groups.get(key) ?? { weekdays: [] as number[] | null, from: hhmm(r.fromTime), to: r.toTime.startsWith("23:59") ? "24:00" : hhmm(r.toTime), price: r.price };
+    if (r.weekday === null) g.weekdays = null; else if (g.weekdays) g.weekdays.push(r.weekday);
+    groups.set(key, g);
+  }
+  return c.json({
+    name: a.v.name, slotMinutes: a.v.slotMinutes,
+    paymentWindowMinutes: a.v.paymentWindowMinutes, minSlots: a.v.minSlots, maxSlots: a.v.maxSlots, maxAdvanceDays: a.v.maxAdvanceDays,
+    rules: [...groups.values()],
+  });
+});
+
+manage.put("/api/owner/venues/:slug/settings", async (c) => {
+  const a = await access(c, c.req.param("slug"));
+  if ("error" in a) return a.error;
+  if (!a.can("venue.edit")) return forbid(c);
+  const b = (await c.req.json().catch(() => null)) as {
+    paymentWindowMinutes?: number; minSlots?: number; maxSlots?: number; maxAdvanceDays?: number;
+    rules?: { weekdays: number[] | null; from: string; to: string; price: number }[];
+  } | null;
+  if (!b) return c.json({ error: "Invalid request" }, 400);
+  const int = (n: unknown, lo: number, hi: number) => Number.isInteger(n) && (n as number) >= lo && (n as number) <= hi;
+  if (!int(b.paymentWindowMinutes, 15, 60 * 24 * 30)) return c.json({ error: "Payment window must be between 15 minutes and 30 days." }, 400);
+  if (!int(b.minSlots, 1, 12) || !int(b.maxSlots, 1, 12) || b.minSlots! > b.maxSlots!) return c.json({ error: "Check the minimum and maximum booking length." }, 400);
+  if (!int(b.maxAdvanceDays, 1, 365)) return c.json({ error: "Advance booking must be between 1 and 365 days." }, 400);
+  const rules = Array.isArray(b.rules) ? b.rules : [];
+  if (rules.length < 1 || rules.length > 12) return c.json({ error: "Add between 1 and 12 price rules." }, 400);
+  const rows: { venueId: string; weekday: number | null; fromTime: string; toTime: string; price: number }[] = [];
+  for (const r of rules) {
+    const t = /^([01]\d|2[0-3]):[0-5]\d$/;
+    if (!t.test(r.from) || !(t.test(r.to) || r.to === "24:00") || !int(r.price, 0, 1_000_000)) return c.json({ error: "Check the times and prices." }, 400);
+    const toMin = (x: string) => (x === "24:00" ? 1440 : Number(x.slice(0, 2)) * 60 + Number(x.slice(3)));
+    if (toMin(r.to) <= toMin(r.from)) return c.json({ error: "A rule must end after it starts." }, 400);
+    const days = r.weekdays === null || !Array.isArray(r.weekdays) || r.weekdays.length === 0 || r.weekdays.length === 7 ? [null] : r.weekdays;
+    for (const d of days) {
+      if (d !== null && !int(d, 0, 6)) return c.json({ error: "Invalid day." }, 400);
+      rows.push({ venueId: a.v.id, weekday: d, fromTime: r.from + ":00", toTime: r.to === "24:00" ? "23:59:59" : r.to + ":00", price: r.price });
+    }
+  }
+  await a.db.update(venues).set({ paymentWindowMinutes: b.paymentWindowMinutes!, minSlots: b.minSlots!, maxSlots: b.maxSlots!, maxAdvanceDays: b.maxAdvanceDays!, updatedAt: new Date() }).where(eq(venues.id, a.v.id));
+  await a.db.delete(priceRules).where(eq(priceRules.venueId, a.v.id));
+  await a.db.insert(priceRules).values(rows);
   return c.json({ ok: true });
 });

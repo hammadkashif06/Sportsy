@@ -9,6 +9,7 @@ import { Home } from "@/pages/Home";
 import { MyBookings } from "@/pages/MyBookings";
 import { OwnerHome } from "@/pages/owner/OwnerHome";
 import { NewVenue } from "@/pages/owner/NewVenue";
+import { VenueSettings } from "@/pages/owner/VenueSettings";
 import { Dashboard } from "@/pages/owner/Dashboard";
 import { SearchPage } from "@/pages/SearchPage";
 import { SettingsPage } from "@/pages/SettingsPage";
@@ -23,6 +24,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/bookings" element={<MyBookings />} />
         <Route path="/owner" element={<OwnerHome />} />
         <Route path="/owner/venues/new" element={<NewVenue />} />
+        <Route path="/owner/:slug/settings" element={<VenueSettings />} />
         <Route path="/owner/:slug" element={<Dashboard />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/settings" element={<SettingsPage />} />

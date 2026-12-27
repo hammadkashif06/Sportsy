@@ -64,6 +64,7 @@ api.get("/api/venues/:slug", async (c) => {
     area: area ? { name: area.name, city: area.city } : null,
     description: v.description, address: v.address, phone: v.phone,
     paymentInstructions: v.paymentInstructions, slotMinutes: v.slotMinutes,
+    paymentWindowMinutes: v.paymentWindowMinutes, minSlots: v.minSlots, maxSlots: v.maxSlots, maxAdvanceDays: v.maxAdvanceDays,
     pricePerSlot: prices.length ? Math.min(...prices.map((p) => p.price)) : 0,
     hours: hours.map((h) => ({ weekday: h.weekday, opens: h.opensAt.slice(0, 5), closes: h.closesAt.slice(0, 5) })),
     photos: photos.map((p) => p.id),

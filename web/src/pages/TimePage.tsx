@@ -4,6 +4,7 @@ import { CheckCircle2, MapPin, Phone, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BookingShell, PageMessage } from "@/components/booking/BookingShell";
 import { GuestSheet } from "@/components/booking/GuestSheet";
+import { changeBooking, payWithin, waLink } from "@/lib/api";
 import { rememberBooking, saveGuest, savedGuest } from "@/lib/guest";
 import { createBooking, dayLabel, getDay, getVenue, hour12, pkr, rangeText, type BookingResult, type DaySlot, type DayView, type Venue } from "@/lib/api";
 
@@ -46,6 +47,7 @@ export function TimePage() {
   const [params, setParams] = useSearchParams();
   const date = params.get("date") ?? "";
   const unitParam = params.get("unit") ?? undefined;
+  const changeId = params.get("change");
 
   const [venue, setVenue] = useState<Venue | null>(null);
   const [day, setDay] = useState<DayView | null>(null);
@@ -86,7 +88,7 @@ export function TimePage() {
   const unit = venue.units.find((u) => u.id === (day?.unitId ?? unitParam)) ?? venue.units[0];
   const whole = (venue.slotMinutes % 60) === 0;
   const unitWord = venue.type === "indoor" ? "hall" : "pitch";
-  const goDate = () => navigate(`/v/${slug}/date?date=${date}${unitParam ? `&unit=${unitParam}` : ""}`);
+  const goDate = () => navigate(`/v/${slug}/date?date=${date}${unitParam ? `&unit=${unitParam}` : ""}${changeId ? `&change=${changeId}` : ""}`);
 
   function tap(i: number) {
     if (!day) return;
@@ -105,8 +107,16 @@ export function TimePage() {
   async function book(guest?: { name: string; phone: string }) {
     if (!day || !sel || !unit) return;
     if (signedIn === null) return;
-    if (!signedIn && !guest) return setAskGuest(true);
     const start = day.slots[sel.i].start;
+    if (changeId) {
+      setBusy(true); setBookError("");
+      const r = await changeBooking(changeId, { unitId: unit.id, date, start, slots: sel.n });
+      setBusy(false);
+      if (r.ok) return navigate("/bookings");
+      if (r.status === 409) setTries((t) => t + 1);
+      return setBookError(r.error);
+    }
+    if (!signedIn && !guest) return setAskGuest(true);
     setBusy(true);
     setBookError("");
     setGuestError("");
@@ -132,7 +142,7 @@ export function TimePage() {
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tag text-tag-fg"><CheckCircle2 size={30} /></span>
             <h2 className="mt-4 text-xl font-semibold">Your slot is held</h2>
-            <p className="mt-1 text-sm text-muted">It is confirmed once {venue.name} receives your payment.</p>
+            <p className="mt-1 text-sm text-muted">It is confirmed once {venue.name} receives your payment. {done.expiresAt ? `${payWithin(done.expiresAt)}, or the slot is released.` : ""}</p>
           </div>
           <dl className="mt-6 divide-y divide-line rounded-2xl border border-line bg-card px-4">
             <Row k="Venue" v={venue.name} /><Row k={unitWord === "hall" ? "Hall" : "Pitch"} v={unit?.name ?? ""} />
@@ -145,7 +155,7 @@ export function TimePage() {
           </div>
           {(venue.phone || venue.address) && (
             <ul className="mt-4 space-y-2 text-sm text-muted">
-              {venue.phone && <li className="flex items-center gap-2.5"><Phone size={16} /><a href={`tel:${venue.phone}`} className="hover:underline">{venue.phone}</a></li>}
+              {venue.phone && <li className="flex items-center gap-2.5"><Phone size={16} /><a href={`tel:${venue.phone}`} className="hover:underline">{venue.phone}</a><span aria-hidden="true">·</span><a href={waLink(venue.phone)} target="_blank" rel="noreferrer" className="font-medium text-fg hover:underline">WhatsApp</a></li>}
               {venue.address && <li className="flex items-center gap-2.5"><MapPin size={16} />{venue.address}</li>}
             </ul>
           )}
@@ -164,7 +174,7 @@ export function TimePage() {
       title={dayLabel(date)} subtitle={`${venue.name}${unit ? `, ${unit.name}` : ""}`} venueName={venue.name} onBack={goDate}
       summary={{
         label: count ? `${count} ${unitsWord}` : "Time", value: count ? `${rangeText(first.start, endMin)}, ${pkr(total)}` : "Select a start time",
-        action: "Book", disabled: !count || !day || signedIn === null, busy: busy && !askGuest, onAction: () => book(),
+        action: changeId ? "Move booking" : "Book", disabled: !count || !day || signedIn === null, busy: busy && !askGuest, onAction: () => book(),
       }}
     >
       <div className="mx-auto max-w-[460px] lg:mx-0 lg:max-w-[500px]">
