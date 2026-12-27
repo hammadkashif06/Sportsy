@@ -83,3 +83,9 @@ Newest at the bottom. One line each: decision, then why.
 - Owners can edit anything that does not break existing data: name, area, address, phone, WhatsApp, payment instructions, opening hours, slot length, photos, halls or pitches, published or hidden.
 - Changes to hours and slot length are allowed even with future bookings. They apply to new bookings only; existing bookings keep their time and price (bookings store their own start, end and price). Slots that overlap an old booking show as taken.
 - Venues are hidden, not deleted (keeps booking history). Halls or pitches with bookings can't be removed, only renamed. Built 2026-12-27.
+
+## 2026-12-28
+- Demo accounts (owner and customer, email + password): Hammad creates them himself through the normal sign-up screen. Not built by Claude.
+- Registration fee: nothing for now; proper implementation later.
+- Pitch flow and failure plan: to be discussed after Hammad's live-site testing and finalization.
+- Next: Hammad tests the live site (2026-12-29), then polish.

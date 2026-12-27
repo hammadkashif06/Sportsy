@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-27 (booking rules built; migration 0003 applied to Neon)
+Last updated: 2026-12-28 (waiting for live-site testing by Hammad)
 
 Current focus: pitch prototype for venue owners. Scope and build order: `docs/PITCH.md`.
 
