@@ -78,3 +78,8 @@ Newest at the bottom. One line each: decision, then why.
 - Prices can differ by day and time (for example cheaper by day, dearer on weekends). The database already supports rules per weekday and time range; the owner screen to edit them is still to build.
 - After booking, the customer sees the venue's phone and WhatsApp number.
 - Open: minimum/maximum booking length and how far ahead people can book; how the customer is notified (see chat of 2026-12-27).
+
+## 2026-12-27: Editing a venue
+- Owners can edit anything that does not break existing data: name, area, address, phone, WhatsApp, payment instructions, opening hours, slot length, photos, halls or pitches, published or hidden.
+- Changes to hours and slot length are allowed even with future bookings. They apply to new bookings only; existing bookings keep their time and price (bookings store their own start, end and price). Slots that overlap an old booking show as taken.
+- Open: delete vs hide a venue (suggested: hide, keeps history).
