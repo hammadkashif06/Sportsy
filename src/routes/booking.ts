@@ -9,6 +9,7 @@ import type { Env } from "../index";
 
 export const booking = new Hono<{ Bindings: Env }>();
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_OPEN_REQUESTS = 5; // unpaid bookings one customer can hold at once (no hold timer in the pitch)
 
 // Unpaid requests whose payment window has passed are released (checked whenever bookings are read or written; no timer needed).
@@ -39,11 +40,11 @@ export async function loadVenue(db: Db, slug: string) {
   return { v, units, hours, rules };
 }
 
-async function loadSpans(db: Db, venueId: string, fromMs: number, toMs: number): Promise<Span[]> {
+async function loadSpans(db: Db, venueId: string, fromMs: number, toMs: number, excludeId?: string): Promise<Span[]> {
   const rows = await db
     .select({ unitId: bookings.unitId, startsAt: bookings.startsAt, endsAt: bookings.endsAt })
     .from(bookings)
-    .where(and(eq(bookings.venueId, venueId), ne(bookings.status, "cancelled"), lt(bookings.startsAt, new Date(toMs)), gt(bookings.endsAt, new Date(fromMs))));
+    .where(and(eq(bookings.venueId, venueId), ne(bookings.status, "cancelled"), excludeId ? ne(bookings.id, excludeId) : undefined, lt(bookings.startsAt, new Date(toMs)), gt(bookings.endsAt, new Date(fromMs))));
   return rows.map((r) => ({ unitId: r.unitId, start: r.startsAt.getTime(), end: r.endsAt.getTime() }));
 }
 
@@ -83,7 +84,7 @@ booking.get("/api/venues/:slug/day", async (c) => {
   const unit = ctx.units.find((u) => u.id === c.req.query("unit")) ?? ctx.units[0];
   if (!unit) return c.json({ error: "No bookable units" }, 404);
   const ds = dayStartMs(date);
-  const spans = (await loadSpans(db, ctx.v.id, ds, ds + DAY_MS)).filter((s) => s.unitId === unit.id);
+  const spans = (await loadSpans(db, ctx.v.id, ds, ds + DAY_MS, UUID.test(c.req.query("exclude") ?? "") ? c.req.query("exclude") : undefined)).filter((s) => s.unitId === unit.id);
   const hours = ctx.hours.get(weekdayOf(date));
   c.header("cache-control", "no-store");
   return c.json({

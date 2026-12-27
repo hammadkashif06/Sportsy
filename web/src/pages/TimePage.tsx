@@ -67,7 +67,7 @@ export function TimePage() {
     if (!date) return;
     setDay(null);
     setError("");
-    getDay(slug, date, unitParam).then((d) => {
+    getDay(slug, date, unitParam, changeId ?? undefined).then((d) => {
       setDay(d);
       // Coming back after sign-in: restore the hours that were chosen.
       const start = Number(params.get("start")), n = Number(params.get("n"));

@@ -47,8 +47,8 @@ async function getJson<T>(url: string, fail: string): Promise<T> {
 export const getAvailability = (slug: string, month: string) =>
   getJson<Availability>(`/api/venues/${encodeURIComponent(slug)}/availability?month=${month}`, "Could not load the calendar");
 
-export const getDay = (slug: string, date: string, unit?: string) =>
-  getJson<DayView>(`/api/venues/${encodeURIComponent(slug)}/day?date=${date}${unit ? `&unit=${unit}` : ""}`, "Could not load the hours");
+export const getDay = (slug: string, date: string, unit?: string, exclude?: string) =>
+  getJson<DayView>(`/api/venues/${encodeURIComponent(slug)}/day?date=${date}${unit ? `&unit=${unit}` : ""}${exclude ? `&exclude=${exclude}` : ""}`, "Could not load the hours");
 
 export type BookResponse = { ok: true; booking: BookingResult } | { ok: false; status: number; error: string };
 
