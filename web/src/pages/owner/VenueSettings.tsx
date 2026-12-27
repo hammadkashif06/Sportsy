@@ -64,10 +64,7 @@ export function VenueSettings() {
               </select>
               <span className="mt-1.5 block text-xs font-normal text-muted">After this, an unpaid request is released. You can change it for one booking from the dashboard.</span>
             </label>
-            <label className="block text-sm font-medium">Shortest booking
-              <select className={fieldClass} value={s.minSlots} onChange={(e) => upd({ minSlots: Number(e.target.value) })}>{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} × {s.slotMinutes} min</option>)}</select>
-            </label>
-            <label className="block text-sm font-medium">Longest booking
+            <label className="col-span-2 block text-sm font-medium">Longest booking
               <select className={fieldClass} value={s.maxSlots} onChange={(e) => upd({ maxSlots: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n} × {s.slotMinutes} min</option>)}</select>
             </label>
             <label className="col-span-2 block text-sm font-medium">Book up to

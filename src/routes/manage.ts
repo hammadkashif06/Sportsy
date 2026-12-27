@@ -375,7 +375,7 @@ manage.put("/api/owner/venues/:slug/settings", async (c) => {
   if (!b) return c.json({ error: "Invalid request" }, 400);
   const int = (n: unknown, lo: number, hi: number) => Number.isInteger(n) && (n as number) >= lo && (n as number) <= hi;
   if (!int(b.paymentWindowMinutes, 15, 60 * 24 * 30)) return c.json({ error: "Payment window must be between 15 minutes and 30 days." }, 400);
-  if (!int(b.minSlots, 1, 12) || !int(b.maxSlots, 1, 12) || b.minSlots! > b.maxSlots!) return c.json({ error: "Check the minimum and maximum booking length." }, 400);
+  if (!int(b.maxSlots, 1, 12)) return c.json({ error: "Check the longest booking length." }, 400);
   if (!int(b.maxAdvanceDays, 1, 365)) return c.json({ error: "Advance booking must be between 1 and 365 days." }, 400);
   const rules = Array.isArray(b.rules) ? b.rules : [];
   if (rules.length < 1 || rules.length > 12) return c.json({ error: "Add between 1 and 12 price rules." }, 400);
@@ -391,7 +391,7 @@ manage.put("/api/owner/venues/:slug/settings", async (c) => {
       rows.push({ venueId: a.v.id, weekday: d, fromTime: r.from + ":00", toTime: r.to === "24:00" ? "23:59:59" : r.to + ":00", price: r.price });
     }
   }
-  await a.db.update(venues).set({ paymentWindowMinutes: b.paymentWindowMinutes!, minSlots: b.minSlots!, maxSlots: b.maxSlots!, maxAdvanceDays: b.maxAdvanceDays!, updatedAt: new Date() }).where(eq(venues.id, a.v.id));
+  await a.db.update(venues).set({ paymentWindowMinutes: b.paymentWindowMinutes!, minSlots: 1, maxSlots: b.maxSlots!, maxAdvanceDays: b.maxAdvanceDays!, updatedAt: new Date() }).where(eq(venues.id, a.v.id));
   await a.db.delete(priceRules).where(eq(priceRules.venueId, a.v.id));
   await a.db.insert(priceRules).values(rows);
   return c.json({ ok: true });
