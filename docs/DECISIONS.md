@@ -70,3 +70,11 @@ Newest at the bottom. One line each: decision, then why.
 - 2026-12-26 Usernames: lowercase letters, digits, underscore, 3 to 20 characters, unique, cannot be changed after set. Google users choose it right after first sign-in.
 
 - 2026-12-26 Team permissions are four keys (see bookings, manage bookings, edit venue, manage team); roles are per business and editable, the Owner role is fixed and cannot be given by invitation. Invitations are accepted from the invited person's Settings page. Why: simplest model that matches the owner's request for built-in but fully customizable roles.
+
+## 2026-12-27 Booking and payment rules (owner decisions)
+- Unpaid requests expire. Each venue sets a default payment window (for example 4 hours or 2 days); the owner or staff can change the window for one specific booking.
+- Flow: the customer requests a slot and it shows as unpaid. Owner and staff see a request with the person's name and phone, contact them, and mark it confirmed once paid. The customer is told the booking is confirmed.
+- Customers can cancel or change their booking to another free slot while it is unpaid and inside the payment window. Owners can change or cancel any booking at any time.
+- Prices can differ by day and time (for example cheaper by day, dearer on weekends). The database already supports rules per weekday and time range; the owner screen to edit them is still to build.
+- After booking, the customer sees the venue's phone and WhatsApp number.
+- Open: minimum/maximum booking length and how far ahead people can book; how the customer is notified (see chat of 2026-12-27).
