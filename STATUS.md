@@ -31,6 +31,7 @@ Current focus: pitch prototype for venue owners. Scope and build order: `docs/PI
 - Only a longest booking length is offered (no shortest; the minimum is always one slot), 2026-12-27.
 - Fixed (2026-12-27): when changing a booking, its own current slot now shows as free (`exclude` param on the day endpoint).
 - Edit venue screen built (2026-12-27): `/owner/<slug>/edit` (reached from venue settings): show/hide venue, name, type, area, address, phone, description, opening hours per day (closed days), slot length, halls or pitches (add, rename, remove only if no bookings), payment details, photos. API `GET/PUT /api/owner/venues/:slug/details` (needs `venue.edit`). Hours and slot length changes apply to new bookings only. Screens checked with mock data at 390 and 1440, light and dark; not tested on the live site.
+- Privacy policy page `/privacy` added (2026-12-28) for the Google OAuth consent screen (needs app name, support email, homepage and privacy URLs before publishing).
 
 ## In progress
 Screens 2 and 3 and the booking APIs are pushed but NOT yet tested against the live Neon database (the sandbox cannot reach it). Also untested live: owner flow (`/owner`, `/owner/venues/new`; Neon has 1 venue, 0 bookings on 2026-12-26). Hammad to test live: open `/v/<slug>/date`, pick a date, pick hours, Book; check the row in `bookings` and that booking the same hours again shows "Someone just booked that time". If the insert fails, check the exclusion-violation handling (`23P01`) in `src/routes/booking.ts` first. Tick step 4 in `docs/PITCH.md` after the live test.

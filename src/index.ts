@@ -47,6 +47,7 @@ app.get("/bookings", (c) => spa(c));
 app.get("/username", (c) => spa(c));
 app.get("/settings", (c) => spa(c));
 app.get("/search", (c) => spa(c));
+app.get("/privacy", (c) => spa(c));
 app.get("/owner", (c) => spa(c));
 app.get("/owner/*", (c) => spa(c));
 

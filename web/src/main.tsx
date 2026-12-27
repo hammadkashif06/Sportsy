@@ -13,6 +13,7 @@ import { EditVenue } from "@/pages/owner/EditVenue";
 import { VenueSettings } from "@/pages/owner/VenueSettings";
 import { Dashboard } from "@/pages/owner/Dashboard";
 import { SearchPage } from "@/pages/SearchPage";
+import { Privacy } from "@/pages/Privacy";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { UsernamePage } from "@/pages/UsernamePage";
 import { SignIn } from "@/pages/SignIn";
@@ -28,6 +29,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/owner/:slug/edit" element={<EditVenue />} />
         <Route path="/owner/:slug/settings" element={<VenueSettings />} />
         <Route path="/owner/:slug" element={<Dashboard />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/username" element={<UsernamePage />} />
