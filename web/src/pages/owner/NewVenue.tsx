@@ -3,7 +3,7 @@ import { ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, Chip, PageFrame, fieldClass } from "@/components/PageFrame";
 
-function resize(file: File): Promise<string> {
+export function resize(file: File): Promise<string> {
   return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => {

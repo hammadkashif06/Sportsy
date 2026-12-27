@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, Chip, PageFrame, fieldClass } from "@/components/PageFrame";
@@ -51,6 +51,9 @@ export function VenueSettings() {
   return (
     <PageFrame title="Venue settings" subtitle={s.name} back={`/owner/${slug}`} width="max-w-2xl">
       <div className="mt-6 space-y-4">
+        <Card>
+          <div className="flex items-center justify-between gap-4"><div><h2 className="text-base font-semibold">Venue details</h2><p className="mt-1 text-sm text-muted">Name, photos, hours, halls, payment details</p></div><Button asChild variant="outline" className="h-10 px-4 text-sm"><Link to={`/owner/${slug}/edit`}>Edit</Link></Button></div>
+        </Card>
         <Card>
           <h2 className="text-base font-semibold">Booking rules</h2>
           <div className="mt-4 grid grid-cols-2 gap-4">

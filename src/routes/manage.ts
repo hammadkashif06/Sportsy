@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { createAuth } from "../auth";
 import { createDb, type Db } from "../db/client";
-import { bookings, businessMembers, businessRoles, invitations, priceRules, user, venues, venueUnits } from "../db/schema";
+import { areas, bookings, businessMembers, businessRoles, invitations, openingHours, priceRules, user, venuePhotos, venues, venueUnits } from "../db/schema";
 import { checkBooking, isDate, weekdayOf } from "../slots";
 import { expireStale, loadVenue } from "./booking";
 import { normalizeUsername } from "../username";
@@ -394,5 +394,90 @@ manage.put("/api/owner/venues/:slug/settings", async (c) => {
   await a.db.update(venues).set({ paymentWindowMinutes: b.paymentWindowMinutes!, minSlots: b.minSlots!, maxSlots: b.maxSlots!, maxAdvanceDays: b.maxAdvanceDays!, updatedAt: new Date() }).where(eq(venues.id, a.v.id));
   await a.db.delete(priceRules).where(eq(priceRules.venueId, a.v.id));
   await a.db.insert(priceRules).values(rows);
+  return c.json({ ok: true });
+});
+
+
+/* ---------- Edit venue details ---------- */
+manage.get("/api/owner/venues/:slug/details", async (c) => {
+  const a = await access(c, c.req.param("slug"));
+  if ("error" in a) return a.error;
+  if (!a.can("venue.edit")) return forbid(c);
+  const [hours, units, photos, areaList] = await Promise.all([
+    a.db.select().from(openingHours).where(eq(openingHours.venueId, a.v.id)),
+    a.db.select().from(venueUnits).where(eq(venueUnits.venueId, a.v.id)).orderBy(venueUnits.sortOrder),
+    a.db.select({ id: venuePhotos.id }).from(venuePhotos).where(eq(venuePhotos.venueId, a.v.id)).orderBy(venuePhotos.sortOrder),
+    a.db.select().from(areas).orderBy(areas.name),
+  ]);
+  const v = a.v;
+  return c.json({
+    slug: v.slug, name: v.name, type: v.type, areaId: v.areaId, address: v.address ?? "", phone: v.phone ?? "",
+    description: v.description ?? "", pay: v.paymentInstructions ?? "", slotMinutes: v.slotMinutes, published: v.published,
+    hours: Array.from({ length: 7 }, (_, d) => { const h = hours.find((x) => x.weekday === d); return { weekday: d, open: !!h, opens: h ? hhmm(h.opensAt) : "09:00", closes: h ? hhmm(h.closesAt) : "23:00" }; }),
+    units: units.map((u) => ({ id: u.id, name: u.name })),
+    photos: photos.map((p) => p.id),
+    areas: areaList.map((x) => ({ id: x.id, name: x.name, city: x.city })),
+  });
+});
+
+manage.put("/api/owner/venues/:slug/details", async (c) => {
+  const a = await access(c, c.req.param("slug"));
+  if ("error" in a) return a.error;
+  if (!a.can("venue.edit")) return forbid(c);
+  const b = await c.req.json<Record<string, any>>().catch(() => null);
+  if (!b) return c.json({ error: "Bad request" }, 400);
+  const name = String(b.name ?? "").trim().slice(0, 80);
+  if (!name) return c.json({ error: "Enter a venue name" }, 400);
+  const type = b.type === "ground" ? "ground" : "indoor";
+  const slotMinutes = [60, 90, 120].includes(Number(b.slotMinutes)) ? Number(b.slotMinutes) : 60;
+  const timeOk = (t: unknown) => /^\d{2}:\d{2}$/.test(String(t));
+  const hrs = (Array.isArray(b.hours) ? b.hours : []) as { weekday: number; open: boolean; opens: string; closes: string }[];
+  for (const h of hrs) if (h.open && (!timeOk(h.opens) || !timeOk(h.closes) || h.opens >= h.closes)) return c.json({ error: "Closing time must be after opening time" }, 400);
+  const units = ((Array.isArray(b.units) ? b.units : []) as { id?: string; name: string }[]).map((u) => ({ id: u.id, name: String(u.name ?? "").trim().slice(0, 40) }));
+  if (units.length < 1 || units.length > 12 || units.some((u) => !u.name)) return c.json({ error: "Add at least one hall or pitch, each with a name" }, 400);
+  const keep = (Array.isArray(b.keepPhotos) ? b.keepPhotos : []) as string[];
+  const add: string[] = [];
+  for (const p of (Array.isArray(b.addPhotos) ? b.addPhotos : []).slice(0, 6)) {
+    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(p));
+    if (!m || m[1].length > 300_000) return c.json({ error: "A photo is invalid or too large" }, 400);
+    add.push(m[1]);
+  }
+  if (keep.length + add.length > 6) return c.json({ error: "Up to 6 photos" }, 400);
+  const { db, v } = a;
+  const [area] = await db.select().from(areas).where(eq(areas.id, String(b.areaId))).limit(1);
+  if (!area) return c.json({ error: "Pick an area" }, 400);
+
+  // Halls or pitches that were removed: only allowed when they have no bookings.
+  const existing = await db.select().from(venueUnits).where(eq(venueUnits.venueId, v.id));
+  const keepIds = new Set(units.filter((u) => u.id).map((u) => u.id));
+  const removed = existing.filter((u) => !keepIds.has(u.id));
+  if (removed.length) {
+    const used = await db.select({ id: bookings.unitId }).from(bookings).where(inArray(bookings.unitId, removed.map((u) => u.id))).limit(1);
+    if (used.length) return c.json({ error: "A hall or pitch with bookings can't be removed. Rename it instead." }, 409);
+  }
+
+  await db.update(venues).set({
+    name, type, areaId: area.id, slotMinutes, published: b.published !== false,
+    address: String(b.address ?? "").slice(0, 200) || null, phone: String(b.phone ?? "").slice(0, 30) || null,
+    description: String(b.description ?? "").slice(0, 600) || null, paymentInstructions: String(b.pay ?? "").slice(0, 400) || null,
+    updatedAt: new Date(),
+  }).where(eq(venues.id, v.id));
+
+  await db.delete(openingHours).where(eq(openingHours.venueId, v.id));
+  const open = hrs.filter((h) => h.open && h.weekday >= 0 && h.weekday <= 6);
+  if (open.length) await db.insert(openingHours).values(open.map((h) => ({ venueId: v.id, weekday: h.weekday, opensAt: h.opens + ":00", closesAt: h.closes + ":00" })));
+
+  if (removed.length) await db.delete(venueUnits).where(inArray(venueUnits.id, removed.map((u) => u.id)));
+  for (const [i, u] of units.entries()) {
+    if (u.id && existing.some((e) => e.id === u.id)) await db.update(venueUnits).set({ name: u.name, sortOrder: i }).where(and(eq(venueUnits.id, u.id), eq(venueUnits.venueId, v.id)));
+    else await db.insert(venueUnits).values({ businessId: v.businessId, venueId: v.id, name: u.name, sortOrder: i });
+  }
+
+  const photos = await db.select({ id: venuePhotos.id }).from(venuePhotos).where(eq(venuePhotos.venueId, v.id));
+  const keepValid = keep.filter((id) => photos.some((p) => p.id === id));
+  const drop = photos.filter((p) => !keepValid.includes(p.id));
+  if (drop.length) await db.delete(venuePhotos).where(inArray(venuePhotos.id, drop.map((p) => p.id)));
+  for (const [i, id] of keepValid.entries()) await db.update(venuePhotos).set({ sortOrder: i }).where(eq(venuePhotos.id, id));
+  if (add.length) await db.insert(venuePhotos).values(add.map((data, i) => ({ businessId: v.businessId, venueId: v.id, dataBase64: data, sortOrder: keepValid.length + i })));
   return c.json({ ok: true });
 });

@@ -82,4 +82,4 @@ Newest at the bottom. One line each: decision, then why.
 ## 2026-12-27: Editing a venue
 - Owners can edit anything that does not break existing data: name, area, address, phone, WhatsApp, payment instructions, opening hours, slot length, photos, halls or pitches, published or hidden.
 - Changes to hours and slot length are allowed even with future bookings. They apply to new bookings only; existing bookings keep their time and price (bookings store their own start, end and price). Slots that overlap an old booking show as taken.
-- Open: delete vs hide a venue (suggested: hide, keeps history).
+- Venues are hidden, not deleted (keeps booking history). Halls or pitches with bookings can't be removed, only renamed. Built 2026-12-27.
