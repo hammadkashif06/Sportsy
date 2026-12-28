@@ -89,3 +89,4 @@ Newest at the bottom. One line each: decision, then why.
 - Registration fee: nothing for now; proper implementation later.
 - Pitch flow and failure plan: to be discussed after Hammad's live-site testing and finalization.
 - Next: Hammad tests the live site (2026-12-29), then polish.
+- 2026-12-28: Google OAuth consent screen published ("In production") by Hammad, with branding links to the live site and `/privacy`. Authorized domain: `sportsy.workers.dev`. To re-check when a real domain is bought.
