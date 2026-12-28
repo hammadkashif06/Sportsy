@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, CalendarDays, ChevronRight, LogOut, Store } from "lucide-react";
+import { Link } from "react-router-dom";
+import { CalendarDays, ChevronRight, LogOut, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { TopBar } from "@/components/TopBar";
+import { PageFrame } from "@/components/PageFrame";
 
 interface Inv { id: string; venueName: string; role: string; by: string }
 interface Me { name: string; email: string; username: string | null; hasVenue: boolean }
@@ -21,7 +20,6 @@ function Item({ Icon, title, text, to, href }: { Icon: typeof Store; title: stri
 }
 
 export function SettingsPage() {
-  const navigate = useNavigate();
   const [me, setMe] = useState<Me | null>(null);
   const [busy, setBusy] = useState(false);
   const [invs, setInvs] = useState<Inv[]>([]);
@@ -44,15 +42,7 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="themed min-h-dvh bg-bg pb-16 text-fg">
-      <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-0">
-        <TopBar className="hidden lg:flex" />
-        <header className="flex items-center gap-3 pt-[18px] lg:pt-2">
-          <Button variant="outline" size="icon" aria-label="Back" onClick={() => (history.length > 1 ? navigate(-1) : navigate("/"))}><ArrowLeft size={18} /></Button>
-          <h1 className="flex-1 text-base font-semibold lg:text-2xl">Settings</h1>
-          <span className="lg:hidden"><ThemeToggle /></span>
-        </header>
-
+    <PageFrame title="Account" tab width="max-w-2xl">
         {!me ? <p className="mt-8 text-sm text-muted">Loading...</p> : (
           <>
             <div className="mt-6 flex items-center gap-4 rounded-2xl border border-line bg-card p-4">
@@ -71,14 +61,13 @@ export function SettingsPage() {
             <div className="mt-4 space-y-3">
               <Item Icon={CalendarDays} title="My bookings" text="Upcoming bookings and your full history." to="/bookings" />
               {me.hasVenue
-                ? <Item Icon={Store} title="My venues" text="Manage your venues, bookings and team." href="/owner" />
-                : <Item Icon={Store} title="Open a venue" text="List your hall or ground and start taking bookings." href="/owner/venues/new" />}
+                ? <Item Icon={Store} title="My venues" text="Manage your venues, bookings and team." to="/owner" />
+                : <Item Icon={Store} title="Open a venue" text="List your hall or ground and start taking bookings." to="/owner/venues/new" />}
             </div>
 
             <Button variant="outline" className="mt-8 w-full" onClick={signOut} disabled={busy}><LogOut size={18} className="mr-2" />{busy ? "Signing out..." : "Sign out"}</Button>
           </>
         )}
-      </div>
-    </div>
+    </PageFrame>
   );
 }

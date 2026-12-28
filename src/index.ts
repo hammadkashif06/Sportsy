@@ -67,7 +67,7 @@ app.get("/me", async (c) => {
   const next = getCookie(c, "sportsy_next");
   if (next) {
     deleteCookie(c, "sportsy_next", { path: "/" });
-    if (/^\/v\/[\w\-/?=&:%.]{1,300}$/.test(next) && !next.includes("//")) return c.redirect(next);
+    if (/^(\/v\/[\w\-/?=&:%.]{1,300}|\/owner\/venues\/new)$/.test(next) && !next.includes("//")) return c.redirect(next);
   }
   return c.redirect("/");
 });

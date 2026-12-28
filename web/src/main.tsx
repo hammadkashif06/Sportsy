@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./index.css";
+import { AppShell } from "@/components/AppShell";
 import { VenuePage } from "@/pages/VenuePage";
 import { DatePage } from "@/pages/DatePage";
 import { TimePage } from "@/pages/TimePage";
@@ -22,6 +23,7 @@ createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
+        <Route element={<AppShell />}>
         <Route path="/" element={<Home />} />
         <Route path="/bookings" element={<MyBookings />} />
         <Route path="/owner" element={<OwnerHome />} />
@@ -37,6 +39,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/v/:slug" element={<VenuePage />} />
         <Route path="/v/:slug/date" element={<DatePage />} />
         <Route path="/v/:slug/time" element={<TimePage />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

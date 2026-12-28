@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, CalendarX, Phone, Wallet } from "lucide-react";
+import { CalendarX, Phone, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { TopBar } from "@/components/TopBar";
+import { PageFrame } from "@/components/PageFrame";
 import { cancelBooking, getMyBookings, payWithin, pkr, waLink, type MyBooking } from "@/lib/api";
 import { guestBookingIds } from "@/lib/guest";
 
@@ -72,19 +71,11 @@ export function MyBookings() {
   const list = tab === "upcoming" ? upcoming : past;
 
   return (
-    <div className="themed min-h-dvh bg-bg pb-16 text-fg">
-      <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-0">
-        <TopBar className="hidden lg:flex" />
-        <header className="flex items-center gap-3 pt-[18px] lg:pt-2">
-          <Button variant="outline" size="icon" aria-label="Back" onClick={() => (history.length > 1 ? navigate(-1) : navigate("/"))}><ArrowLeft size={18} /></Button>
-          <h1 className="flex-1 text-base font-semibold lg:text-2xl">My bookings</h1>
-          <span className="lg:hidden"><ThemeToggle /></span>
-        </header>
-
+    <PageFrame title="My bookings" tab width="max-w-2xl">
         <div className="mt-5 flex gap-2" role="tablist">
           {(["upcoming", "past"] as const).map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={`h-10 rounded-full border px-4 text-sm font-medium ${tab === t ? "border-[var(--pick-stroke)] bg-[var(--pick-fill)] text-[var(--pick-fg)]" : "border-line bg-card"}`}>
+              className={`h-9 rounded-full border px-4 text-sm font-medium ${tab === t ? "border-[var(--pick-stroke)] bg-[var(--pick-fill)] text-[var(--pick-fg)]" : "border-line bg-card"}`}>
               {t === "upcoming" ? "Upcoming" : "History"}
             </button>
           ))}
@@ -105,7 +96,6 @@ export function MyBookings() {
             <Button asChild variant="outline" className="mt-3 h-10 px-4 text-sm"><a href="/signin">Sign up or sign in</a></Button>
           </div>
         )}
-      </div>
-    </div>
+    </PageFrame>
   );
 }

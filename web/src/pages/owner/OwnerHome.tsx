@@ -19,7 +19,7 @@ export function OwnerHome() {
   }, []);
 
   return (
-    <PageFrame title="My venues" back="/settings" actions={<Button asChild className="hidden h-10 px-4 text-sm sm:inline-flex"><Link to="/owner/venues/new"><Plus size={16} className="mr-1.5" />Add a venue</Link></Button>}>
+    <PageFrame title="My venues" tab actions={<Button asChild className="hidden h-10 px-4 text-sm sm:inline-flex"><Link to="/owner/venues/new"><Plus size={16} className="mr-1.5" />Add a venue</Link></Button>}>
       {error ? <p className="mt-8 text-sm text-muted">{error}</p> : !list ? <p className="mt-8 text-sm text-muted">Loading...</p> : list.length === 0 ? (
         <Card className="mt-8 flex flex-col items-center px-6 py-12 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tag text-tag-fg"><Store size={26} /></span>

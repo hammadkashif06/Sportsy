@@ -10,7 +10,12 @@ interface S { name: string; slotMinutes: number; paymentWindowMinutes: number; m
 const DAYS: [number, string][] = [[1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"], [6, "Sat"], [0, "Sun"]];
 const WINDOWS: [number, string][] = [[60, "1 hour"], [120, "2 hours"], [240, "4 hours"], [720, "12 hours"], [1440, "1 day"], [2880, "2 days"], [4320, "3 days"], [10080, "7 days"]];
 const ADVANCE: [number, string][] = [[7, "1 week"], [30, "1 month"], [60, "2 months"], [90, "3 months"], [180, "6 months"], [365, "1 year"]];
-const times = Array.from({ length: 49 }, (_, i) => { const m = i * 30; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; });
+const fmtT = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+// Whole hours normally; half hours only when slots are 90 minutes. A value already saved is always kept in the list.
+const timeOptions = (step: number, cur: string, end: boolean) => {
+  const out = Array.from({ length: Math.floor(1440 / step) + 1 }, (_, i) => fmtT(i * step)).filter((t) => (end ? t !== "00:00" : t !== "24:00"));
+  return out.includes(cur) ? out : [...out, cur].sort();
+};
 const label = (t: string) => { const [h, m] = t.split(":").map(Number); return t === "24:00" ? "12:00 am (end)" : `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
 
 function Select({ value, onChange, children, label: l }: { value: string | number; onChange: (v: string) => void; children: React.ReactNode; label: string }) {
@@ -39,6 +44,7 @@ export function VenueSettings() {
   const upd = (patch: Partial<S>) => { setS({ ...s, ...patch }); setSaved(false); };
   const setRule = (i: number, p: Partial<Rule>) => upd({ rules: s.rules.map((r, j) => (j === i ? { ...r, ...p } : r)) });
   const toggleDay = (i: number, d: number) => { const cur = s.rules[i].weekdays ?? []; setRule(i, { weekdays: cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d] }); };
+  const step = s.slotMinutes === 90 ? 30 : 60;
   const per = s.slotMinutes === 60 ? "hour" : `${s.slotMinutes} min`;
 
   async function save() {
@@ -87,8 +93,8 @@ export function VenueSettings() {
                   {DAYS.map(([d, n]) => <Chip key={d} on={!!r.weekdays?.includes(d)} onClick={() => toggleDay(i, d)}>{n}</Chip>)}
                 </div>
                 <div className="mt-4 grid grid-cols-3 gap-3">
-                  <label className="block text-xs font-medium text-muted">From<Select label="From" value={r.from} onChange={(v) => setRule(i, { from: v })}>{times.slice(0, 48).map((t) => <option key={t} value={t}>{label(t)}</option>)}</Select></label>
-                  <label className="block text-xs font-medium text-muted">To<Select label="To" value={r.to} onChange={(v) => setRule(i, { to: v })}>{times.slice(1).map((t) => <option key={t} value={t}>{label(t)}</option>)}</Select></label>
+                  <label className="block text-xs font-medium text-muted">From<Select label="From" value={r.from} onChange={(v) => setRule(i, { from: v })}>{timeOptions(step, r.from, false).map((t) => <option key={t} value={t}>{label(t)}</option>)}</Select></label>
+                  <label className="block text-xs font-medium text-muted">To<Select label="To" value={r.to} onChange={(v) => setRule(i, { to: v })}>{timeOptions(step, r.to, true).map((t) => <option key={t} value={t}>{label(t)}</option>)}</Select></label>
                   <label className="block text-xs font-medium text-muted">Price (Rs)<input aria-label="Price" className={`${fieldClass} !mt-0`} type="number" min={0} value={r.price} onChange={(e) => setRule(i, { price: Number(e.target.value) })} /></label>
                 </div>
                 {s.rules.length > 1 && <button type="button" className="mt-3 flex items-center gap-1.5 text-sm text-muted hover:text-fg" onClick={() => upd({ rules: s.rules.filter((_, j) => j !== i) })}><Trash2 size={14} />Remove rule</button>}

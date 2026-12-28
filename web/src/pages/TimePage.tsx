@@ -137,7 +137,7 @@ export function TimePage() {
     const start = day!.slots[sel!.i].start, end = start + sel!.n * day!.slotMinutes;
     return (
       <BookingShell title="Request sent" subtitle={venue.name} venueName={venue.name} onBack={() => navigate(`/v/${slug}`)}
-        summary={{ label: "Amount to pay the venue", value: pkr(done.price), action: "Done", onAction: () => navigate(`/v/${slug}`) }}>
+        summary={{ label: "Amount to pay the venue", value: pkr(done.price), action: "Done", onAction: () => navigate("/bookings") }}>
         <div className="mx-auto max-w-lg pt-4 lg:mx-0">
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tag text-tag-fg"><CheckCircle2 size={30} /></span>

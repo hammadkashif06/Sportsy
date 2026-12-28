@@ -27,7 +27,7 @@ export function SignIn() {
   // Sent here from a booking page: remember it so /me can send the person back after sign-in.
   const next = params.get("next");
   const rememberNext = () => {
-    if (next && next.startsWith("/v/")) document.cookie = `sportsy_next=${encodeURIComponent(next)}; path=/; max-age=600; samesite=lax`;
+    if (next && (next.startsWith("/v/") || next === "/owner/venues/new")) document.cookie = `sportsy_next=${encodeURIComponent(next)}; path=/; max-age=600; samesite=lax`;
   };
 
   useEffect(() => {

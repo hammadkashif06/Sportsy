@@ -13,7 +13,7 @@ const buttonVariants = cva(
         outline: "border border-line bg-card text-fg hover:opacity-90",
         ghost: "text-fg hover:bg-card",
       },
-      size: { default: "h-12 px-6 text-[15px]", icon: "h-9 w-9 rounded-full" },
+      size: { default: "h-11 px-6 text-[15px]", icon: "h-9 w-9 rounded-full" },
     },
     defaultVariants: { variant: "cta", size: "default" },
   },

@@ -32,7 +32,7 @@ export function NewVenue() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((v) => ({ ...v, [k]: e.target.value }));
 
   useEffect(() => {
-    fetch("/api/me").then((r) => { if (!r.ok) location.replace("/signin"); });
+    fetch("/api/me").then((r) => { if (!r.ok) location.replace("/signin?next=/owner/venues/new"); });
     fetch("/api/areas").then((r) => r.json()).then((d) => { setAreas(d.areas); setF((v) => ({ ...v, areaId: v.areaId || d.areas[0]?.id || "" })); }).catch(() => {});
   }, []);
 
