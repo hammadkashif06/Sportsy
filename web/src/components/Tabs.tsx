@@ -24,18 +24,16 @@ export function BottomTabs() {
   const { pathname } = useLocation();
   const tabs = useTabs();
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-      <ul className="mx-auto flex max-w-md items-stretch px-2 pt-1 pb-1">
+    <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+      <ul className="pointer-events-auto mx-auto flex max-w-md items-stretch gap-0.5 rounded-full border border-line bg-card/90 p-1 shadow-lg backdrop-blur-md">
         {tabs.map(({ to, label, Icon, match }) => {
           const on = match(pathname);
           return (
             <li key={to} className="flex-1">
-              <Link to={to} aria-current={on ? "page" : undefined} className="flex flex-col items-center gap-0.5 py-0.5 text-[11px] font-medium">
-                <span className="relative flex h-7 w-12 items-center justify-center">
-                  {on && <motion.span layoutId="tab-pill" transition={spring} className="absolute inset-0 rounded-full bg-[var(--pick-fill)]" />}
-                  <Icon size={18} strokeWidth={on ? 2.3 : 1.9} className={`relative ${on ? "text-[var(--pick-fg)]" : "text-muted"}`} />
-                </span>
-                <span className={on ? "text-fg" : "text-muted"}>{label}</span>
+              <Link to={to} aria-current={on ? "page" : undefined} className="relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium">
+                {on && <motion.span layoutId="tab-pill" transition={spring} className="absolute inset-0 rounded-full bg-[var(--pick-fill)]" />}
+                <Icon size={18} strokeWidth={on ? 2.3 : 1.9} className={`relative ${on ? "text-[var(--pick-fg)]" : "text-muted"}`} />
+                <span className={`relative ${on ? "text-[var(--pick-fg)]" : "text-muted"}`}>{label}</span>
               </Link>
             </li>
           );

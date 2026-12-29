@@ -82,3 +82,4 @@ Screens 2 and 3 and the booking APIs are pushed but NOT yet tested against the l
 - Header is one rounded bar (logo, tabs, theme, account), sticky. Tab pages have no title row; phones show logo + theme toggle.
 - Insights: heatmap shows every opening hour (API returns `openHours`), donut charts for booking status and revenue by hall, table view fixed, dark scrollbars.
 - Page transitions fully removed (only the theme ink transition remains).
+- Phone bottom tabs are now a floating rounded bar, same style as the desktop header.
