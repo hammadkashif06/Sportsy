@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
-const field = "mt-1.5 h-12 w-full rounded-xl border border-line bg-bg px-3.5 text-[15px] text-fg outline-none placeholder:text-muted focus:border-brand";
+const field = "mt-1.5 h-10 w-full rounded-xl border border-line bg-bg px-3.5 text-sm text-fg outline-none placeholder:text-muted focus:border-brand";
 
 // Asks a signed-out person for the two things the venue needs to reach them.
 export function GuestSheet({ initial, busy, error, signInHref, onSubmit, onClose }: {

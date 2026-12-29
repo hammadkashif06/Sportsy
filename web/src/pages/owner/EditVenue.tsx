@@ -21,7 +21,7 @@ export function EditVenue() {
   }).catch((e) => setError(e.message));
   useEffect(() => { load(); }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!f) return <PageFrame title="Edit venue" back={back}><p className="mt-8 text-sm text-muted">{error || "Loading..."}</p></PageFrame>;
+  if (!f) return <PageFrame title="Edit venue" back={back}><p className="mt-5 text-sm text-muted">{error || "Loading..."}</p></PageFrame>;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();

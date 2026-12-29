@@ -34,7 +34,7 @@ export function SiteSettings() {
   }).catch((e) => setError(e.message));
   useEffect(() => { load(); }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!s) return <PageFrame title="Venue site" back={back}><p className="mt-8 text-sm text-muted">{error || "Loading..."}</p></PageFrame>;
+  if (!s) return <PageFrame title="Venue site" back={back}><p className="mt-5 text-sm text-muted">{error || "Loading..."}</p></PageFrame>;
   const upd = (p: Partial<Site>) => { setS({ ...s, ...p }); setSaved(false); };
 
   async function save() {

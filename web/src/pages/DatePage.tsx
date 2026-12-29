@@ -50,8 +50,8 @@ export function DatePage() {
   useEffect(() => {
     setData(null);
     setError("");
-    getAvailability(slug, month).then(setData).catch((e) => setError(e.message));
-  }, [slug, month, tries]);
+    getAvailability(slug, month, params.get("change") ?? undefined).then(setData).catch((e) => setError(e.message));
+  }, [slug, month, tries, params.get("change")]);
 
   const today = data?.today ?? clientToday();
   const byDate = useMemo(() => new Map((data?.days ?? []).map((d) => [d.date, d])), [data]);

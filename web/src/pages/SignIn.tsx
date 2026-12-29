@@ -14,7 +14,7 @@ const FEATURES = [
   { Icon: Wallet, text: "Pay the venue directly, no hidden fees" },
 ];
 
-const input = "mt-1.5 h-12 w-full rounded-xl border border-line bg-card px-3.5 text-[15px] text-fg outline-none placeholder:text-muted focus:border-brand";
+const input = "mt-1.5 h-10 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-fg outline-none placeholder:text-muted focus:border-brand";
 
 export function SignIn() {
   const [params] = useSearchParams();
@@ -105,7 +105,7 @@ export function SignIn() {
         </header>
 
         {/* Brand banner (mobile and tablet) */}
-        <div className="relative mx-auto mt-6 w-full max-w-[420px] overflow-hidden rounded-3xl bg-[#143325] p-6 dark:bg-[#19191A] text-white lg:hidden">
+        <div className="relative mx-auto mt-4 w-full max-w-[420px] overflow-hidden rounded-3xl bg-[#143325] p-6 dark:bg-[#19191A] text-white lg:hidden">
           <PitchArt className="pointer-events-none absolute -right-16 -top-10 h-56 w-56" />
           <p className="relative max-w-[16rem] text-2xl font-semibold leading-tight tracking-tight">Book your next match in minutes.</p>
           <p className="relative mt-2 max-w-[16rem] text-sm text-white/70">Cricket grounds and indoor halls across Karachi.</p>

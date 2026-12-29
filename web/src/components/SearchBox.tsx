@@ -33,7 +33,7 @@ export function SearchBox({ value, onChange, areas, onPickArea, autoFocus }: {
     <div ref={box} className="relative">
       <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
       <input
-        className="h-11 w-full rounded-xl border border-line bg-card pl-10 pr-10 text-[15px] text-fg outline-none placeholder:text-muted focus:border-brand"
+        className="h-11 w-full rounded-xl border border-line bg-card pl-10 pr-10 text-sm text-fg outline-none placeholder:text-muted focus:border-brand"
         type="text" role="combobox" aria-expanded={open} aria-label="Search venues" placeholder="Search venue or area" autoFocus={autoFocus}
         value={value} onChange={(e) => { onChange(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
         onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}

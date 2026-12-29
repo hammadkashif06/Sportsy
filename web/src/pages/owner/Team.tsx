@@ -59,7 +59,7 @@ export function Team({ slug }: { slug: string }) {
     return r.ok;
   }
 
-  if (!d) return <p className="mt-6 text-sm text-muted">Loading...</p>;
+  if (!d) return <p className="mt-4 text-sm text-muted">Loading...</p>;
   const assignable = d.roles.filter((r) => !r.isOwner);
 
   return (
@@ -70,7 +70,7 @@ export function Team({ slug }: { slug: string }) {
         <form className="mt-4 grid gap-3 sm:grid-cols-[1fr_180px_auto]" onSubmit={async (e) => { e.preventDefault(); if (await run(send(`${base}/invite`, "POST", { username: uname, roleId }), `Invitation sent to @${uname.replace(/^@/, "")}.`)) setUname(""); }}>
           <input className={`${fieldClass} !mt-0`} value={uname} onChange={(e) => setUname(e.target.value)} placeholder="@username" autoCapitalize="none" spellCheck={false} required />
           <select className={`${fieldClass} !mt-0`} value={roleId} onChange={(e) => setRoleId(e.target.value)} aria-label="Role">{assignable.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
-          <Button type="submit" className="h-12">Send invite</Button>
+          <Button type="submit" className="h-10">Send invite</Button>
         </form>
         {msg && <p role="status" className="mt-3 text-sm" style={{ color: msg.ok ? "var(--brand)" : "var(--danger)" }}>{msg.t}</p>}
       </Card>

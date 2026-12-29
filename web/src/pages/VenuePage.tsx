@@ -23,7 +23,7 @@ function Row({ Icon, children }: { Icon: typeof Clock; children: React.ReactNode
 function BookingCard({ venue, className = "" }: { venue: Venue; className?: string }) {
   return (
     <div className={`rounded-2xl border border-line bg-card p-5 ${className}`}>
-      <div className="flex items-baseline gap-1.5"><span className="text-3xl font-semibold tracking-tight">{pkr(venue.pricePerSlot)}</span><span className="text-sm text-muted">/ {per(venue)}</span></div>
+      <div className="flex items-baseline gap-1.5"><span className="text-2xl font-semibold tracking-tight">{pkr(venue.pricePerSlot)}</span><span className="text-sm text-muted">/ {per(venue)}</span></div>
       <p className="mt-1 text-sm text-muted">{hoursText(venue.hours)}</p>
       <Button asChild className="mt-4 w-full"><Link to={`/v/${venue.slug}/date`}>Book a slot</Link></Button>
       <p className="mt-3 text-center text-xs text-muted">Confirmed once the venue receives your payment</p>
@@ -89,7 +89,7 @@ export function VenuePage() {
             <div className="relative z-10 -mt-8 mx-3.5 flex items-start gap-3 rounded-2xl border border-line bg-card px-4 py-3.5 sm:mx-6 lg:mx-0 lg:mt-0 lg:border-0 lg:bg-transparent lg:p-0">
               {site.logo && <img src={`/photos/${site.logo}`} alt="" className="h-12 w-12 shrink-0 rounded-xl border border-line object-cover lg:h-16 lg:w-16" />}
               <div className="min-w-0">
-                <h1 className="text-xl font-semibold tracking-tight lg:text-3xl">{venue.name}</h1>
+                <h1 className="text-lg font-semibold tracking-tight lg:text-2xl">{venue.name}</h1>
                 {site.tagline && <p className="mt-0.5 text-sm text-muted lg:text-base">{site.tagline}</p>}
                 <div className="mt-2 flex flex-wrap gap-1.5">{tags.map((t) => <span key={t} className="rounded-full bg-tag px-2.5 py-0.5 text-xs font-medium text-tag-fg">{t}</span>)}</div>
               </div>

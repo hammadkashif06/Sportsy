@@ -9,7 +9,7 @@ export function AppShell() {
   const tabs = !NO_TABS.some((r) => r.test(pathname));
   return (
     <div className={tabs ? "pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0" : ""}>
-      <div key={pathname} className="page-enter"><Outlet /></div>
+      <Outlet />
       {tabs && <BottomTabs />}
     </div>
   );

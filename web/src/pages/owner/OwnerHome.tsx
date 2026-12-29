@@ -20,8 +20,8 @@ export function OwnerHome() {
 
   return (
     <PageFrame title="My venues" tab actions={<Button asChild className="hidden h-10 px-4 text-sm sm:inline-flex"><Link to="/owner/venues/new"><Plus size={16} className="mr-1.5" />Add a venue</Link></Button>}>
-      {error ? <p className="mt-8 text-sm text-muted">{error}</p> : !list ? <p className="mt-8 text-sm text-muted">Loading...</p> : list.length === 0 ? (
-        <Card className="mt-8 flex flex-col items-center px-6 py-12 text-center">
+      {error ? <p className="mt-5 text-sm text-muted">{error}</p> : !list ? <p className="mt-5 text-sm text-muted">Loading...</p> : list.length === 0 ? (
+        <Card className="mt-5 flex flex-col items-center px-6 py-9 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tag text-tag-fg"><Store size={26} /></span>
           <h2 className="mt-4 text-lg font-semibold">Open your first venue</h2>
           <p className="mt-1 max-w-sm text-sm text-muted">Your venue gets its own booking page in minutes. Customers pick a free slot and you confirm when you receive payment.</p>
@@ -29,11 +29,11 @@ export function OwnerHome() {
         </Card>
       ) : (
         <>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {list.map((v) => (
               <li key={v.id}>
                 <Link to={`/owner/${v.slug}`} className="flex h-full items-center gap-4 rounded-2xl border border-line bg-card p-4 hover:border-muted/50">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tag text-tag-fg"><Store size={22} /></span>
+                  <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-tag text-tag-fg"><Store size={22} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold">{v.name}</span>
                     <span className="mt-0.5 block text-sm text-muted">{v.role} · {v.upcoming} upcoming</span>
@@ -44,7 +44,7 @@ export function OwnerHome() {
               </li>
             ))}
           </ul>
-          <Button asChild className="mt-6 w-full sm:hidden"><Link to="/owner/venues/new"><Plus size={16} className="mr-1.5" />Add a venue</Link></Button>
+          <Button asChild className="mt-4 w-full sm:hidden"><Link to="/owner/venues/new"><Plus size={16} className="mr-1.5" />Add a venue</Link></Button>
         </>
       )}
     </PageFrame>

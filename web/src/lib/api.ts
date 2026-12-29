@@ -50,8 +50,8 @@ async function getJson<T>(url: string, fail: string): Promise<T> {
   return r.json();
 }
 
-export const getAvailability = (slug: string, month: string) =>
-  getJson<Availability>(`/api/venues/${encodeURIComponent(slug)}/availability?month=${month}`, "Could not load the calendar");
+export const getAvailability = (slug: string, month: string, exclude?: string) =>
+  getJson<Availability>(`/api/venues/${encodeURIComponent(slug)}/availability?month=${month}${exclude ? `&exclude=${exclude}` : ""}`, "Could not load the calendar");
 
 export const getDay = (slug: string, date: string, unit?: string, exclude?: string) =>
   getJson<DayView>(`/api/venues/${encodeURIComponent(slug)}/day?date=${date}${unit ? `&unit=${unit}` : ""}${exclude ? `&exclude=${exclude}` : ""}`, "Could not load the hours");

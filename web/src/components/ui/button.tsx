@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 // shadcn/ui style button, mapped to Sportsy tokens.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-[14px] font-semibold transition-opacity disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-opacity disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
   {
     variants: {
       variant: {
@@ -13,7 +13,7 @@ const buttonVariants = cva(
         outline: "border border-line bg-card text-fg hover:opacity-90",
         ghost: "text-fg hover:bg-card",
       },
-      size: { default: "h-11 px-6 text-[15px]", icon: "h-9 w-9 rounded-full" },
+      size: { default: "h-10 px-5 text-sm", icon: "h-8 w-8 rounded-full" },
     },
     defaultVariants: { variant: "cta", size: "default" },
   },

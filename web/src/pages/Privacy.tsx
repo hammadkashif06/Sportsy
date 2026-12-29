@@ -1,6 +1,6 @@
 import { PageFrame } from "@/components/PageFrame";
 
-const H = ({ children }: { children: React.ReactNode }) => <h2 className="mt-8 text-base font-semibold">{children}</h2>;
+const H = ({ children }: { children: React.ReactNode }) => <h2 className="mt-5 text-base font-semibold">{children}</h2>;
 const P = ({ children }: { children: React.ReactNode }) => <p className="mt-2 text-sm leading-relaxed text-muted">{children}</p>;
 
 export function Privacy() {

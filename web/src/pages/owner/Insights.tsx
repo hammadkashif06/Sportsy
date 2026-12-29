@@ -16,7 +16,7 @@ function Kpi({ Icon, label, value, note }: { Icon: typeof Clock; label: string; 
   return (
     <Card className="!p-3.5">
       <div className="flex items-center gap-2 text-xs text-muted sm:text-sm"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-tag text-tag-fg"><Icon size={15} /></span>{label}</div>
-      <p className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">{value}</p>
+      <p className="mt-1.5 text-lg font-semibold tracking-tight sm:text-xl">{value}</p>
       {note && <p className="mt-0.5 text-xs text-muted">{note}</p>}
     </Card>
   );
@@ -58,7 +58,7 @@ export function Insights({ slug }: { slug: string }) {
       </div>
 
       {empty ? (
-        <Card className="py-12 text-center"><BarChart3 className="mx-auto text-muted" size={26} /><p className="mt-3 font-medium">No bookings in the last {d.days} days</p><p className="mt-1 text-sm text-muted">Charts appear here as soon as bookings come in.</p></Card>
+        <Card className="py-9 text-center"><BarChart3 className="mx-auto text-muted" size={26} /><p className="mt-3 font-medium">No bookings in the last {d.days} days</p><p className="mt-1 text-sm text-muted">Charts appear here as soon as bookings come in.</p></Card>
       ) : (
         <>
           <Card>

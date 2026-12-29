@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Ban, CalendarDays, CheckCircle2, CircleDollarSign, Clock, ExternalLink, Phone, Settings, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, Chip, PageFrame, fieldClass } from "@/components/PageFrame";
+import { SlideTabs } from "@/components/SlideTabs";
 import { Insights } from "@/pages/owner/Insights";
 import { Team } from "@/pages/owner/Team";
 import { payWithin, pkr } from "@/lib/api";
@@ -21,10 +22,12 @@ const timeText = (b: Booking) => `${fmt(b.startsAt, { hour: "numeric", minute: "
 
 function Stat({ Icon, label, value }: { Icon: typeof Wallet; label: string; value: string }) {
   return (
-    <Card className="!p-4">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-tag text-tag-fg"><Icon size={18} /></span>
-      <p className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl">{value}</p>
-      <p className="mt-0.5 text-xs text-muted sm:text-sm">{label}</p>
+    <Card className="flex items-center gap-3 !p-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tag text-tag-fg"><Icon size={17} /></span>
+      <div className="min-w-0">
+        <p className="truncate text-base font-semibold leading-tight tracking-tight sm:text-lg">{value}</p>
+        <p className="truncate text-xs text-muted">{label}</p>
+      </div>
     </Card>
   );
 }
@@ -33,10 +36,10 @@ function BookingRow({ b, can, busy, onAct, onMove, onExpiry }: { b: Booking; can
   const blocked = b.status === "blocked";
   const past = new Date(b.endsAt).getTime() <= Date.now();
   return (
-    <li className="rounded-2xl border border-line bg-card p-4">
+    <li className="rounded-2xl border border-line bg-card p-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-semibold">{blocked ? "Blocked by you" : b.customer?.name}</p>
+          <p className="truncate text-sm font-semibold">{blocked ? "Blocked by you" : b.customer?.name}</p>
           {!blocked && b.customer && (
             <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
               {b.customer.username && <span>@{b.customer.username}</span>}
@@ -49,22 +52,22 @@ function BookingRow({ b, can, busy, onAct, onMove, onExpiry }: { b: Booking; can
           {{ confirmed: "Confirmed", awaiting_payment: "Awaiting payment", cancelled: "Cancelled", blocked: "Blocked" }[b.status]}
         </span>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[13px]">
         <span>{dayText(b.startsAt)} · {timeText(b)} · <span className="text-muted">{b.unit}</span></span>
         {!blocked && <span className="font-semibold">{pkr(b.price)}</span>}
       </div>
       {b.status === "awaiting_payment" && !past && <p className="mt-1 text-sm font-medium" style={{ color: "var(--cta)" }}>{payWithin(b.expiresAt)}</p>}
       {can && !past && (b.status === "awaiting_payment" || b.status === "confirmed" || blocked) && (
         <div className="mt-3 flex gap-2 border-t border-line pt-3">
-          {b.status === "awaiting_payment" && <Button className="h-10 flex-1 px-3 text-sm" disabled={busy} onClick={() => onAct(b.id, "confirmed")}><CheckCircle2 size={16} className="mr-1.5" />Mark paid</Button>}
-          <Button variant="outline" className="h-10 flex-1 px-3 text-sm" disabled={busy} onClick={() => onAct(b.id, "cancelled")}>{blocked ? "Unblock" : "Cancel booking"}</Button>
+          {b.status === "awaiting_payment" && <Button className="h-9 flex-1 px-3 text-[13px]" disabled={busy} onClick={() => onAct(b.id, "confirmed")}><CheckCircle2 size={16} className="mr-1.5" />Mark paid</Button>}
+          <Button variant="outline" className="h-9 flex-1 px-3 text-[13px]" disabled={busy} onClick={() => onAct(b.id, "cancelled")}>{blocked ? "Unblock" : "Cancel booking"}</Button>
         </div>
       )}
       {can && !past && !blocked && (b.status === "awaiting_payment" || b.status === "confirmed") && (
         <div className="mt-2 flex gap-2">
-          <Button variant="outline" className="h-10 flex-1 px-3 text-sm" disabled={busy} onClick={() => onMove(b)}>Change time</Button>
+          <Button variant="outline" className="h-9 flex-1 px-3 text-[13px]" disabled={busy} onClick={() => onMove(b)}>Change time</Button>
           {b.status === "awaiting_payment" && (
-            <select aria-label="Payment window" className="h-10 flex-1 rounded-xl border border-line bg-card px-2 text-sm" value="" disabled={busy}
+            <select aria-label="Payment window" className="h-9 flex-1 rounded-xl border border-line bg-card px-2 text-[13px]" value="" disabled={busy}
               onChange={(e) => { const v = e.target.value; if (v) onExpiry(b.id, v === "none" ? null : Number(v)); }}>
               <option value="">Hold for...</option>
               <option value="60">1 hour</option><option value="240">4 hours</option><option value="1440">1 day</option><option value="2880">2 days</option><option value="10080">7 days</option><option value="none">No deadline</option>
@@ -181,8 +184,8 @@ export function Dashboard() {
     setBusyId(""); load();
   }
 
-  if (error) return <PageFrame title="Venue" back="/owner"><p className="mt-8 text-sm text-muted">{error}</p></PageFrame>;
-  if (!data) return <PageFrame title="Venue" back="/owner"><p className="mt-8 text-sm text-muted">Loading...</p></PageFrame>;
+  if (error) return <PageFrame title="Venue" back="/owner"><p className="mt-5 text-sm text-muted">{error}</p></PageFrame>;
+  if (!data) return <PageFrame title="Venue" back="/owner"><p className="mt-5 text-sm text-muted">Loading...</p></PageFrame>;
 
   const now = Date.now();
   const live = (b: Booking) => new Date(b.endsAt).getTime() > now;
@@ -194,35 +197,33 @@ export function Dashboard() {
   return (
     <PageFrame title={data.venue.name} subtitle={`Your role: ${data.role}`} back="/owner" width="max-w-4xl"
       actions={<div className="flex gap-2">
-        {data.can.edit && <Button asChild variant="outline" className="h-10 px-3 text-sm sm:px-4"><Link to={`/owner/${data.venue.slug}/settings`}><Settings size={15} className="sm:mr-1.5" /><span className="hidden sm:inline">Settings</span></Link></Button>}
-        <Button asChild variant="outline" className="hidden h-10 px-4 text-sm sm:inline-flex"><a href={`/v/${data.venue.slug}`}><ExternalLink size={15} className="mr-1.5" />View page</a></Button>
+        {data.can.edit && <Button asChild variant="outline" className="h-8 px-3 text-[13px]"><Link to={`/owner/${data.venue.slug}/settings`}><Settings size={14} className="sm:mr-1.5" /><span className="hidden sm:inline">Settings</span></Link></Button>}
+        <Button asChild variant="outline" className="hidden h-8 px-3 text-[13px] sm:inline-flex"><a href={`/v/${data.venue.slug}`}><ExternalLink size={14} className="mr-1.5" />View page</a></Button>
       </div>}>
-      <div className={`mt-6 grid-cols-2 gap-3 lg:grid-cols-4 ${tab === "insights" ? "hidden" : "grid"}`}>
+      <div className={`mt-3 grid-cols-2 gap-2.5 lg:grid-cols-4 ${tab === "insights" ? "hidden" : "grid"}`}>
         <Stat Icon={CalendarDays} label="Confirmed bookings" value={String(data.stats.totalBookings)} />
         <Stat Icon={CircleDollarSign} label="Revenue" value={pkr(data.stats.revenue)} />
         <Stat Icon={Wallet} label="This month" value={pkr(data.stats.monthRevenue)} />
         <Stat Icon={Clock} label="Awaiting payment" value={String(data.stats.awaiting)} />
       </div>
 
-      <div className="mt-6 flex items-center gap-2 overflow-x-auto" role="tablist">
-        <Chip on={tab === "bookings"} onClick={() => setTab("bookings")}>Bookings</Chip>
-        <Chip on={tab === "insights"} onClick={() => setTab("insights")}>Insights</Chip>
-        {data.can.team && <Chip on={tab === "team"} onClick={() => setTab("team")}>Team</Chip>}
-        {tab === "bookings" && data.can.manage && <Button variant="outline" className="ml-auto h-10 shrink-0 px-4 text-sm" onClick={() => setBlock(true)}><Ban size={15} className="mr-1.5" />Block time</Button>}
+      <div className="mt-3">
+        <SlideTabs id="dash-tab" value={tab} onChange={setTab} tabs={[{ id: "bookings", label: "Bookings" }, { id: "insights", label: "Insights" }, ...(data.can.team ? [{ id: "team" as const, label: "Team" }] : [])]} />
       </div>
 
       {tab === "bookings" ? (
         <>
-          <div className="mt-4 flex gap-2 overflow-x-auto">
+          <div className="mt-3 flex items-center gap-2 overflow-x-auto">
             <Chip on={filter === "awaiting"} onClick={() => setFilter("awaiting")}>Needs payment{data.stats.awaiting ? ` (${data.stats.awaiting})` : ""}</Chip>
             <Chip on={filter === "upcoming"} onClick={() => setFilter("upcoming")}>Upcoming</Chip>
             <Chip on={filter === "past"} onClick={() => setFilter("past")}>History</Chip>
+            {data.can.manage && <Button variant="outline" className="ml-auto h-8 shrink-0 px-2.5 text-[13px]" aria-label="Block time" onClick={() => setBlock(true)}><Ban size={14} className="sm:mr-1.5" /><span className="hidden sm:inline">Block time</span></Button>}
           </div>
           {actError && <p role="alert" className="mt-3 text-sm" style={{ color: "var(--danger)" }}>{actError}</p>}
           {list.length === 0 ? (
-            <Card className="mt-4 py-10 text-center text-sm text-muted">{filter === "awaiting" ? "No bookings are waiting for payment." : filter === "upcoming" ? "No upcoming bookings yet." : "Nothing here yet."}</Card>
+            <Card className="mt-3 py-8 text-center text-sm text-muted">{filter === "awaiting" ? "No bookings are waiting for payment." : filter === "upcoming" ? "No upcoming bookings yet." : "Nothing here yet."}</Card>
           ) : (
-            <ul className="mt-4 grid gap-3 md:grid-cols-2">{list.map((b) => <BookingRow key={b.id} b={b} can={data.can.manage} busy={busyId === b.id} onAct={act} onMove={setMoving} onExpiry={setExpiry} />)}</ul>
+            <ul className="mt-3 grid gap-2.5 md:grid-cols-2">{list.map((b) => <BookingRow key={b.id} b={b} can={data.can.manage} busy={busyId === b.id} onAct={act} onMove={setMoving} onExpiry={setExpiry} />)}</ul>
           )}
         </>
       ) : tab === "insights" ? <Insights slug={slug} /> : <Team slug={slug} />}

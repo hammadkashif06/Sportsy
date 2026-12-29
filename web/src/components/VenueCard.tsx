@@ -7,7 +7,7 @@ import { pkr, type VenueHit } from "@/lib/api";
 export function VenueCard({ v, n = 0 }: { v: VenueHit; n?: number }) {
   return (
     <Link to={`/v/${v.slug}`} className="group flex overflow-hidden rounded-2xl border border-line bg-card transition-colors hover:border-muted/50 sm:block">
-      <div className="h-[104px] w-[116px] shrink-0 overflow-hidden bg-line sm:aspect-[4/3] sm:h-auto sm:w-full">
+      <div className="h-[104px] w-[116px] shrink-0 overflow-hidden bg-line sm:aspect-[16/9] sm:h-auto sm:w-full">
         {v.cover ? <img src={`/photos/${v.cover}`} alt={v.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" /> : <Scene n={n} />}
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center p-3 sm:block sm:p-4">

@@ -46,7 +46,7 @@ export function UsernamePage() {
         <form onSubmit={save} className="mt-7">
           <label className="block text-sm font-medium">Username
             <input
-              className="mt-1.5 h-12 w-full rounded-xl border border-line bg-card px-3.5 text-[15px] text-fg outline-none placeholder:text-muted focus:border-brand"
+              className="mt-1.5 h-10 w-full rounded-xl border border-line bg-card px-3.5 text-sm text-fg outline-none placeholder:text-muted focus:border-brand"
               value={value} onChange={(e) => setValue(e.target.value)} placeholder="e.g. ali_khan" autoCapitalize="none" autoComplete="off" spellCheck={false} maxLength={21} autoFocus required
             />
           </label>

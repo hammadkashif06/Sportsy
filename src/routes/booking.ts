@@ -69,7 +69,8 @@ booking.get("/api/venues/:slug/availability", async (c) => {
   const now = Date.now(), first = `${month}-01`;
   let end = first;
   while (end.startsWith(month)) end = addDays(end, 1);
-  const spans = await loadSpans(db, ctx.v.id, dayStartMs(first), dayStartMs(end));
+  const ex = c.req.query("exclude") ?? "";
+  const spans = await loadSpans(db, ctx.v.id, dayStartMs(first), dayStartMs(end), UUID.test(ex) ? ex : undefined);
   const unitIds = ctx.units.map((u) => u.id);
   const days: { date: string; status: string; fill: number }[] = [];
   for (let d = first; d < end; d = addDays(d, 1)) {

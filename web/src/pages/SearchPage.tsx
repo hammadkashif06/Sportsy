@@ -25,7 +25,7 @@ export function SearchPage() {
     <PageFrame title="Find a venue" subtitle="Cricket in Karachi" tab width="max-w-5xl">
       <div className="mt-4 grid gap-2.5 sm:grid-cols-[1fr_220px]">
         <SearchBox value={text} onChange={setText} areas={areas} onPickArea={(id) => set("area", id)} />
-        <select className={`${fieldClass} !mt-0 !h-11`} value={area} onChange={(e) => set("area", e.target.value)} aria-label="Area">
+        <select className={`${fieldClass} !mt-0 !h-10`} value={area} onChange={(e) => set("area", e.target.value)} aria-label="Area">
           <option value="">All areas</option>
           {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </select>
@@ -36,10 +36,10 @@ export function SearchPage() {
         <Chip on={type === "ground"} onClick={() => set("type", "ground")}>Outdoor grounds</Chip>
       </div>
 
-      {error ? <p className="mt-8 text-sm text-muted">{error}</p> : !hits ? (
+      {error ? <p className="mt-5 text-sm text-muted">{error}</p> : !hits ? (
         <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">{[0, 1, 2].map((i) => <li key={i} className="h-28 animate-pulse sm:h-64 rounded-2xl border border-line bg-card" />)}</ul>
       ) : hits.length === 0 ? (
-        <Card className="mt-6 flex flex-col items-center px-6 py-10 text-center">
+        <Card className="mt-4 flex flex-col items-center px-6 py-8 text-center">
           <SearchX size={26} className="text-muted" />
           <p className="mt-3 font-medium">No venues found</p>
           <p className="mt-1 text-sm text-muted">Try another area or clear the filters.</p>

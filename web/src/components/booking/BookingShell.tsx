@@ -20,7 +20,7 @@ export function BookingShell({ title, subtitle, onBack, summary, venueName, chil
         <header className="flex items-center gap-3 px-4 pt-[18px] sm:px-6 lg:px-0 lg:pt-2">
           <Button variant="outline" size="icon" aria-label="Back" onClick={onBack}><ArrowLeft size={18} /></Button>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-base font-semibold lg:text-2xl">{title}</h1>
+            <h1 className="truncate text-[15px] font-semibold lg:text-xl">{title}</h1>
             {subtitle && <p className="truncate text-xs text-muted lg:mt-0.5 lg:text-sm">{subtitle}</p>}
           </div>
           <div className="lg:hidden"><ThemeToggle /></div>

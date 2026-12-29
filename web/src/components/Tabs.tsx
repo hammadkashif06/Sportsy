@@ -25,15 +25,15 @@ export function BottomTabs() {
   const tabs = useTabs();
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-      <ul className="mx-auto flex max-w-md items-stretch px-2 pt-1.5 pb-1.5">
+      <ul className="mx-auto flex max-w-md items-stretch px-2 pt-1 pb-1">
         {tabs.map(({ to, label, Icon, match }) => {
           const on = match(pathname);
           return (
             <li key={to} className="flex-1">
               <Link to={to} aria-current={on ? "page" : undefined} className="flex flex-col items-center gap-0.5 py-0.5 text-[11px] font-medium">
-                <span className="relative flex h-8 w-14 items-center justify-center">
+                <span className="relative flex h-7 w-12 items-center justify-center">
                   {on && <motion.span layoutId="tab-pill" transition={spring} className="absolute inset-0 rounded-full bg-[var(--pick-fill)]" />}
-                  <Icon size={20} strokeWidth={on ? 2.3 : 1.9} className={`relative ${on ? "text-[var(--pick-fg)]" : "text-muted"}`} />
+                  <Icon size={18} strokeWidth={on ? 2.3 : 1.9} className={`relative ${on ? "text-[var(--pick-fg)]" : "text-muted"}`} />
                 </span>
                 <span className={on ? "text-fg" : "text-muted"}>{label}</span>
               </Link>
@@ -50,13 +50,13 @@ export function TopTabs() {
   const { pathname } = useLocation();
   const tabs = useTabs();
   return (
-    <nav aria-label="Main" className="hidden rounded-2xl border border-line bg-card/60 p-1 backdrop-blur lg:flex">
+    <nav aria-label="Main" className="hidden rounded-full border border-line bg-card/60 p-0.5 backdrop-blur lg:flex">
       {tabs.map(({ to, label, Icon, match }) => {
         const on = match(pathname);
         return (
-          <Link key={to} to={to} aria-current={on ? "page" : undefined} className={`relative flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium ${on ? "text-fg" : "text-muted hover:text-fg"}`}>
-            {on && <motion.span layoutId="top-pill" transition={spring} className="absolute inset-0 rounded-xl border border-line bg-bg/80 shadow-sm" />}
-            <Icon size={16} className="relative" /><span className="relative">{label}</span>
+          <Link key={to} to={to} aria-current={on ? "page" : undefined} className={`relative flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium ${on ? "text-fg" : "text-muted hover:text-fg"}`}>
+            {on && <motion.span layoutId="top-pill" transition={spring} className="absolute inset-0 rounded-full border border-line bg-bg/80 shadow-sm" />}
+            <Icon size={15} className="relative" /><span className="relative">{label}</span>
           </Link>
         );
       })}

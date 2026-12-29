@@ -98,3 +98,4 @@ Newest at the bottom. One line each: decision, then why.
 - Creating a venue keeps a draft in the browser until it is submitted.
 
 - 2026-12-29: Brand color option removed (one light design, one dark design for every venue site). Dashboard gets an Insights tab with charts (SVG, no chart library, free-tier friendly).
+- 2026-12-29: Page transitions removed; header is sticky on all pages; compact sizing is the standard (14px base).

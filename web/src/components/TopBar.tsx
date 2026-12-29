@@ -8,14 +8,14 @@ import { useMe } from "@/lib/me";
 export function TopBar({ className = "" }: { className?: string }) {
   const me = useMe();
   return (
-    <header className={`items-center justify-between gap-4 py-4 ${className}`}>
+    <header className={`sticky top-0 z-30 items-center justify-between gap-4 py-2.5 before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:border-b before:border-line/60 before:bg-bg/85 before:backdrop-blur-md ${className}`}>
       <Link to="/" aria-label="Sportsy home"><Logo /></Link>
       <TopTabs />
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2">
         <ThemeToggle />
         {me && (
-          <Link to="/settings" aria-label="Account" className="flex h-9 items-center gap-2 rounded-full border border-line bg-card pl-1 pr-3.5 text-sm font-medium">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-xs font-semibold text-bg dark:bg-sel dark:text-brand">{me.name.slice(0, 1).toUpperCase()}</span>
+          <Link to="/settings" aria-label="Account" className="flex h-8 items-center gap-2 rounded-full border border-line bg-card pl-0.5 pr-3 text-[13px] font-medium">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-[11px] font-semibold text-bg dark:bg-sel dark:text-brand">{me.name.slice(0, 1).toUpperCase()}</span>
             {me.name.split(" ")[0]}
           </Link>
         )}

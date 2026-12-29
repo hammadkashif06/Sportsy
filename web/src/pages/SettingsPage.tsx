@@ -10,7 +10,7 @@ interface Me { name: string; email: string; username: string | null; hasVenue: b
 function Item({ Icon, title, text, to, href }: { Icon: typeof Store; title: string; text: string; to?: string; href?: string }) {
   const body = (
     <>
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tag text-tag-fg"><Icon size={22} /></span>
+      <span className="flex h-10 w-11 shrink-0 items-center justify-center rounded-xl bg-tag text-tag-fg"><Icon size={22} /></span>
       <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">{title}</span><span className="mt-0.5 block text-sm leading-snug text-muted">{text}</span></span>
       <ChevronRight size={18} className="shrink-0 text-muted" />
     </>
@@ -43,9 +43,9 @@ export function SettingsPage() {
 
   return (
     <PageFrame title="Account" tab width="max-w-2xl">
-        {!me ? <p className="mt-8 text-sm text-muted">Loading...</p> : (
+        {!me ? <p className="mt-5 text-sm text-muted">Loading...</p> : (
           <>
-            <div className="mt-6 flex items-center gap-4 rounded-2xl border border-line bg-card p-4">
+            <div className="mt-4 flex items-center gap-4 rounded-2xl border border-line bg-card p-4">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand text-xl font-semibold text-bg dark:bg-sel dark:text-brand">{me.name.slice(0, 1).toUpperCase()}</span>
               <div className="min-w-0"><p className="truncate text-base font-semibold">{me.name}</p><p className="truncate text-sm text-muted">@{me.username} · {me.email}</p></div>
             </div>
@@ -65,7 +65,7 @@ export function SettingsPage() {
                 : <Item Icon={Store} title="Open a venue" text="List your hall or ground and start taking bookings." to="/owner/venues/new" />}
             </div>
 
-            <Button variant="outline" className="mt-8 w-full" onClick={signOut} disabled={busy}><LogOut size={18} className="mr-2" />{busy ? "Signing out..." : "Sign out"}</Button>
+            <Button variant="outline" className="mt-5 w-full" onClick={signOut} disabled={busy}><LogOut size={18} className="mr-2" />{busy ? "Signing out..." : "Sign out"}</Button>
           </>
         )}
     </PageFrame>

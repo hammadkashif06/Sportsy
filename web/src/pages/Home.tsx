@@ -36,9 +36,9 @@ export function Home() {
         <TopBar className="hidden lg:flex" />
         <header className="flex items-center justify-between py-3 lg:hidden"><Logo /><ThemeToggle /></header>
 
-        <section className="pb-6 pt-4 sm:pt-8 lg:pt-12">
-          <h1 className="max-w-2xl text-[27px] font-semibold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">Book a cricket venue in Karachi in minutes.</h1>
-          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-lg">Indoor halls and outdoor grounds. See free slots, book your hours and pay the venue directly. No account needed.</p>
+        <section className="pb-5 pt-3 sm:pt-5 lg:pt-8">
+          <h1 className="max-w-2xl text-2xl font-semibold leading-[1.15] tracking-tight sm:text-3xl lg:text-4xl">Book a cricket venue in Karachi in minutes.</h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">Indoor halls and outdoor grounds. See free slots, book your hours and pay the venue directly. No account needed.</p>
           <div className="relative z-20 mt-5 max-w-2xl rounded-2xl border border-line bg-card p-3 sm:p-4">
             <div className="grid gap-2.5 sm:grid-cols-[1fr_200px]">
               <SearchBox value={q} onChange={setQ} areas={areas} onPickArea={setArea} />
@@ -51,7 +51,7 @@ export function Home() {
         </section>
 
         <section>
-          <div className="flex items-end justify-between"><h2 className="text-lg font-semibold sm:text-2xl">{filtered ? `${hits?.length ?? 0} venue${hits?.length === 1 ? "" : "s"} found` : "Popular venues"}</h2><button type="button" onClick={() => navigate(seeAll())} className="text-sm font-medium text-muted underline-offset-2 hover:text-fg hover:underline">See all</button></div>
+          <div className="flex items-end justify-between"><h2 className="text-base font-semibold sm:text-xl">{filtered ? `${hits?.length ?? 0} venue${hits?.length === 1 ? "" : "s"} found` : "Popular venues"}</h2><button type="button" onClick={() => navigate(seeAll())} className="text-sm font-medium text-muted underline-offset-2 hover:text-fg hover:underline">See all</button></div>
           {shown === null ? (
             <ul className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">{[0, 1, 2].map((i) => <li key={i} className="h-28 animate-pulse sm:h-64 rounded-2xl border border-line bg-card" />)}</ul>
           ) : shown.length === 0 ? (
@@ -62,10 +62,10 @@ export function Home() {
         </section>
 
         <section className="mt-10 sm:mt-16">
-          <h2 className="text-lg font-semibold sm:text-2xl">How it works</h2>
+          <h2 className="text-base font-semibold sm:text-xl">How it works</h2>
           <ol className="mt-4 grid gap-3 sm:grid-cols-3 sm:gap-4">
             {STEPS.map(({ Icon, t, d }, n) => (
-              <li key={t} className="flex items-start gap-3.5 rounded-2xl border border-line bg-card p-4 sm:block sm:p-5">
+              <li key={t} className="flex items-start gap-3.5 rounded-2xl border border-line bg-card p-3.5 sm:block sm:p-4">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tag text-tag-fg"><Icon size={20} /></span>
                 <div className="sm:mt-4"><p className="text-[15px] font-semibold">{n + 1}. {t}</p><p className="mt-0.5 text-sm leading-snug text-muted">{d}</p></div>
               </li>
@@ -75,7 +75,7 @@ export function Home() {
 
         <section className="mb-8 mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-line bg-card p-5 sm:mt-16 sm:flex-row sm:items-center sm:p-7">
           <div className="flex items-start gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tag text-tag-fg"><Store size={22} /></span>
+            <span className="flex h-10 w-11 shrink-0 items-center justify-center rounded-xl bg-tag text-tag-fg"><Store size={22} /></span>
             <div><h2 className="text-base font-semibold sm:text-lg">Own a venue?</h2><p className="mt-1 max-w-md text-sm text-muted">List your hall or ground, get a booking page, see every booking in one place and invite your team.</p></div>
           </div>
           <Button asChild className="w-full shrink-0 sm:w-auto"><Link to="/owner/venues/new">List your venue</Link></Button>

@@ -81,8 +81,8 @@ export function MyBookings() {
           ))}
         </div>
 
-        {error ? <p className="mt-6 text-sm text-muted">{error}</p> : !items ? <p className="mt-6 text-sm text-muted">Loading...</p> : list.length === 0 ? (
-          <div className="mt-8 flex flex-col items-center rounded-2xl border border-line bg-card px-6 py-10 text-center">
+        {error ? <p className="mt-4 text-sm text-muted">{error}</p> : !items ? <p className="mt-4 text-sm text-muted">Loading...</p> : list.length === 0 ? (
+          <div className="mt-5 flex flex-col items-center rounded-2xl border border-line bg-card px-6 py-8 text-center">
             <CalendarX size={28} className="text-muted" />
             <p className="mt-3 font-medium">{tab === "upcoming" ? "No upcoming bookings" : "No past bookings"}</p>
             <p className="mt-1 text-sm text-muted">{signedIn ? "Your bookings will show up here." : "Bookings you make on this device show here until the time has passed."}</p>
@@ -90,7 +90,7 @@ export function MyBookings() {
         ) : <ul className="mt-5 space-y-3">{list.map((b) => <Card key={b.id} b={b} onCancel={onCancel} />)}</ul>}
 
         {!signedIn && (
-          <div className="mt-6 rounded-2xl border border-line bg-card p-4 text-sm">
+          <div className="mt-4 rounded-2xl border border-line bg-card p-4 text-sm">
             <p className="font-medium">Keep your full booking history</p>
             <p className="mt-1 text-muted">Without an account, a booking disappears from this list once its time has passed. Sign up to keep every booking.</p>
             <Button asChild variant="outline" className="mt-3 h-10 px-4 text-sm"><a href="/signin">Sign up or sign in</a></Button>

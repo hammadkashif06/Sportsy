@@ -71,3 +71,9 @@ Screens 2 and 3 and the booking APIs are pushed but NOT yet tested against the l
 - Removed the brand color option (UI, API, CSS) at Hammad's request.
 - Dashboard "Insights" tab: revenue/bookings per day bars (7/30/90 days, table view), busiest days and hours heatmap, per-hall bars, status split. API: `GET /api/owner/venues/:slug/insights`. Charts in `web/src/components/charts.tsx`, colors are `--viz-*` / `--heat-*` tokens in `index.css`.
 - Checked dashboard, account, date, time and settings screens on phone and desktop: compact, no changes needed.
+
+## 2026-12-29 (polish pass)
+- Sticky compact header (logo, tabs, theme, account) on every page, plus sticky page title row; tabs are fully rounded.
+- Page transition removed (it did not match the tab slide). Base font 14px (15px desktop), smaller buttons, inputs, cards, chips, headings.
+- Dashboard: compact stat tiles, sliding Bookings/Insights/Team tabs, filter chips and Block time on one row.
+- Calendar fill rings no longer count your own booking when changing a booking (`exclude` on availability API).

@@ -144,7 +144,7 @@ export function TimePage() {
             <h2 className="mt-4 text-xl font-semibold">Your slot is held</h2>
             <p className="mt-1 text-sm text-muted">It is confirmed once {venue.name} receives your payment. {done.expiresAt ? `${payWithin(done.expiresAt)}, or the slot is released.` : ""}</p>
           </div>
-          <dl className="mt-6 divide-y divide-line rounded-2xl border border-line bg-card px-4">
+          <dl className="mt-4 divide-y divide-line rounded-2xl border border-line bg-card px-4">
             <Row k="Venue" v={venue.name} /><Row k={unitWord === "hall" ? "Hall" : "Pitch"} v={unit?.name ?? ""} />
             <Row k="Date" v={dayLabel(date, true)} /><Row k="Time" v={rangeText(start, end)} />
             <Row k="Total" v={pkr(done.price)} /><Row k="Status" v="Awaiting payment" />
@@ -195,9 +195,9 @@ export function TimePage() {
         {error ? (
           <p role="alert" className="mt-4 text-sm" style={{ color: "var(--danger)" }}>{error} <button className="underline" onClick={() => setTries((t) => t + 1)}>Try again</button></p>
         ) : !day ? (
-          <p className="mt-6 text-sm text-muted">Loading hours...</p>
+          <p className="mt-4 text-sm text-muted">Loading hours...</p>
         ) : !day.open ? (
-          <div className="mt-6 rounded-2xl border border-line bg-card p-5 text-sm text-muted">
+          <div className="mt-4 rounded-2xl border border-line bg-card p-5 text-sm text-muted">
             {venue.name} is closed on this day. <button className="font-medium text-fg underline" onClick={goDate}>Pick another date</button>
           </div>
         ) : (

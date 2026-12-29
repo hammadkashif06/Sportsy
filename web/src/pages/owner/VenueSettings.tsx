@@ -39,8 +39,8 @@ export function VenueSettings() {
     }).catch((e) => setError(e.message));
   }, [slug]);
 
-  if (error && !s) return <PageFrame title="Venue settings" back={`/owner/${slug}`}><p className="mt-8 text-sm text-muted">{error}</p></PageFrame>;
-  if (!s) return <PageFrame title="Venue settings" back={`/owner/${slug}`}><p className="mt-8 text-sm text-muted">Loading...</p></PageFrame>;
+  if (error && !s) return <PageFrame title="Venue settings" back={`/owner/${slug}`}><p className="mt-5 text-sm text-muted">{error}</p></PageFrame>;
+  if (!s) return <PageFrame title="Venue settings" back={`/owner/${slug}`}><p className="mt-5 text-sm text-muted">Loading...</p></PageFrame>;
 
   const upd = (patch: Partial<S>) => { setS({ ...s, ...patch }); setSaved(false); };
   // Rules being edited: the venue prices, or one hall's own prices.
@@ -61,7 +61,7 @@ export function VenueSettings() {
 
   return (
     <PageFrame title="Venue settings" subtitle={s.name} back={`/owner/${slug}`} width="max-w-2xl">
-      <div className="mt-6 space-y-4">
+      <div className="mt-4 space-y-4">
         <Card>
           <div className="flex items-center justify-between gap-4"><div><h2 className="text-base font-semibold">Venue details</h2><p className="mt-1 text-sm text-muted">Name, photos, hours, halls, payment details</p></div><Button asChild variant="outline" className="h-10 px-4 text-sm"><Link to={`/owner/${slug}/edit`}>Edit</Link></Button></div>
         </Card>
