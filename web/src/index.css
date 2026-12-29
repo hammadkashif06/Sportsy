@@ -46,3 +46,9 @@ html.vt *, html.vt *::before, html.vt *::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
 html { font-size: 15px; }
 @media (min-width: 1024px) { html { font-size: 16px; } }
+
+/* Venue site accent chosen by the owner (light theme only; dark keeps the agreed design) */
+html:not(.dark) .site-accent {
+  --brand: var(--site-accent); --tag-fg: var(--site-accent); --tag: color-mix(in srgb, var(--site-accent) 11%, #fff);
+  --pick-fill: var(--site-accent); --pick-stroke: var(--site-accent); --free-border: var(--site-accent); --free-fg: var(--site-accent);
+}

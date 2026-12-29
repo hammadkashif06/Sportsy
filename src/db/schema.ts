@@ -11,6 +11,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /* ---------- Businesses (tenants) ---------- */
 
@@ -151,6 +152,7 @@ export const venues = pgTable("venues", {
   minSlots: integer("min_slots").notNull().default(1),
   maxSlots: integer("max_slots").notNull().default(6),
   maxAdvanceDays: integer("max_advance_days").notNull().default(90),
+  site: jsonb("site").notNull().default(sql`'{}'::jsonb`), // public site customization (cover, logo, tagline, colors, sections, links, banner)
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -161,6 +163,8 @@ export const venueUnits = pgTable("venue_units", {
   businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
   venueId: uuid("venue_id").notNull().references(() => venues.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
+  description: text("description"),
+  facilities: text("facilities").array().notNull().default(sql`'{}'::text[]`),
   sortOrder: integer("sort_order").notNull().default(0),
 });
 
@@ -169,6 +173,7 @@ export const venuePhotos = pgTable("venue_photos", {
   id: uuid("id").primaryKey().defaultRandom(),
   businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
   venueId: uuid("venue_id").notNull().references(() => venues.id, { onDelete: "cascade" }),
+  unitId: uuid("unit_id").references(() => venueUnits.id, { onDelete: "cascade" }), // null = venue photo, set = photo of one hall or pitch
   contentType: text("content_type").notNull().default("image/jpeg"),
   dataBase64: text("data_base64").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
@@ -191,6 +196,7 @@ export const openingHours = pgTable(
 export const priceRules = pgTable("price_rules", {
   id: uuid("id").primaryKey().defaultRandom(),
   venueId: uuid("venue_id").notNull().references(() => venues.id, { onDelete: "cascade" }),
+  unitId: uuid("unit_id").references(() => venueUnits.id, { onDelete: "cascade" }), // null = every hall; set = this hall only (replaces the venue prices for it)
   weekday: smallint("weekday"),
   fromTime: time("from_time").notNull(),
   toTime: time("to_time").notNull(),

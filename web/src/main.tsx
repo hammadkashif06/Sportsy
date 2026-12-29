@@ -10,6 +10,7 @@ import { Home } from "@/pages/Home";
 import { MyBookings } from "@/pages/MyBookings";
 import { OwnerHome } from "@/pages/owner/OwnerHome";
 import { NewVenue } from "@/pages/owner/NewVenue";
+import { SiteSettings } from "@/pages/owner/SiteSettings";
 import { EditVenue } from "@/pages/owner/EditVenue";
 import { VenueSettings } from "@/pages/owner/VenueSettings";
 import { Dashboard } from "@/pages/owner/Dashboard";
@@ -28,6 +29,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/bookings" element={<MyBookings />} />
         <Route path="/owner" element={<OwnerHome />} />
         <Route path="/owner/venues/new" element={<NewVenue />} />
+        <Route path="/owner/:slug/site" element={<SiteSettings />} />
         <Route path="/owner/:slug/edit" element={<EditVenue />} />
         <Route path="/owner/:slug/settings" element={<VenueSettings />} />
         <Route path="/owner/:slug" element={<Dashboard />} />

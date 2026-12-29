@@ -24,10 +24,18 @@ function Tile({ id, name, n, className = "" }: { id?: string; name: string; n: n
   );
 }
 
-export function Gallery({ photos, name }: { photos: string[]; name: string }) {
+export function Gallery({ photos, name, compact }: { photos: string[]; name: string; compact?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const count = Math.max(photos.length, 1);
+  if (compact) return (
+    <div className="relative h-full">
+      <div onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {photos.map((id) => <Tile key={id} id={id} name={name} n={0} className="h-full w-full shrink-0 snap-center" />)}
+      </div>
+      {count > 1 && <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-xs font-medium text-white">{i + 1} / {count}</span>}
+    </div>
+  );
   return (
     <>
       {/* Mobile and tablet: swipe carousel */}
@@ -35,14 +43,14 @@ export function Gallery({ photos, name }: { photos: string[]; name: string }) {
         <div
           ref={ref}
           onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-          className="flex h-[260px] snap-x snap-mandatory overflow-x-auto sm:h-[340px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex h-[220px] snap-x snap-mandatory overflow-x-auto sm:h-[320px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {(photos.length ? photos : [undefined]).map((id, n) => (
             <Tile key={id ?? n} id={id} name={name} n={n} className="h-full w-full shrink-0 snap-center" />
           ))}
         </div>
         {count > 1 && (
-          <span className="absolute bottom-12 right-4 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white">{i + 1} / {count}</span>
+          <span className="absolute bottom-11 right-4 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white">{i + 1} / {count}</span>
         )}
       </div>
 

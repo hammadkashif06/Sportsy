@@ -13,8 +13,9 @@ export function PageFrame({ title, subtitle, back, tab, width = "max-w-3xl", act
   const goBack = () => (back ? navigate(back) : history.length > 1 ? navigate(-1) : navigate("/"));
   return (
     <div className="themed min-h-dvh bg-bg pb-8 text-fg lg:pb-16">
-      <div className={cn("mx-auto w-full px-4 sm:px-6 lg:px-8", width)}>
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <TopBar className="hidden lg:flex" />
+        <div className={cn("mx-auto w-full", width)}>
         <header className="flex items-center gap-3 pt-3.5 lg:pt-2">
           {!tab && <Button variant="outline" size="icon" aria-label="Back" onClick={goBack}><ArrowLeft size={18} /></Button>}
           <div className="min-w-0 flex-1">
@@ -25,6 +26,7 @@ export function PageFrame({ title, subtitle, back, tab, width = "max-w-3xl", act
           <span className="lg:hidden"><ThemeToggle /></span>
         </header>
         {children}
+        </div>
       </div>
     </div>
   );

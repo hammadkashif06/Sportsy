@@ -36,9 +36,15 @@ export async function loadVenue(db: Db, slug: string) {
     db.select().from(priceRules).where(eq(priceRules.venueId, v.id)),
   ]);
   const hours = new Map<number, Hours>(hrs.map((h) => [h.weekday, { opens: toMin(h.opensAt), closes: closeMin(h.closesAt) }]));
-  const rules: PriceRule[] = prices.map((p) => ({ weekday: p.weekday, from: toMin(p.fromTime), to: closeMin(p.toTime), price: p.price }));
-  return { v, units, hours, rules };
+  const conv = (p: (typeof prices)[number]): PriceRule => ({ weekday: p.weekday, from: toMin(p.fromTime), to: closeMin(p.toTime), price: p.price });
+  const rules: PriceRule[] = prices.filter((p) => !p.unitId).map(conv);
+  const unitRules = new Map<string, PriceRule[]>();
+  for (const p of prices) if (p.unitId) unitRules.set(p.unitId, [...(unitRules.get(p.unitId) ?? []), conv(p)]);
+  return { v, units, hours, rules, unitRules };
 }
+
+// A hall with its own prices uses only those; otherwise the venue prices apply.
+export const rulesFor = (ctx: { rules: PriceRule[]; unitRules: Map<string, PriceRule[]> }, unitId: string): PriceRule[] => ctx.unitRules.get(unitId) ?? ctx.rules;
 
 async function loadSpans(db: Db, venueId: string, fromMs: number, toMs: number, excludeId?: string): Promise<Span[]> {
   const rows = await db
@@ -90,7 +96,7 @@ booking.get("/api/venues/:slug/day", async (c) => {
   return c.json({
     date, unitId: unit.id, slotMinutes: ctx.v.slotMinutes,
     open: hours ? { from: hours.opens, to: hours.closes } : null,
-    slots: daySlots(date, hours, ctx.v.slotMinutes, spans, ctx.rules, Date.now()).map((s) => ({ start: s.start, state: s.state, price: s.price })),
+    slots: daySlots(date, hours, ctx.v.slotMinutes, spans, rulesFor(ctx, unit.id), Date.now()).map((s) => ({ start: s.start, state: s.state, price: s.price })),
   });
 });
 
@@ -113,7 +119,7 @@ booking.post("/api/bookings", async (c) => {
   const unit = ctx.units.find((u) => u.id === body.unitId);
   if (!unit) return c.json({ error: "Unknown hall or pitch" }, 400);
 
-  const check = checkBooking(body.date, Number(body.start), Number(body.slots), ctx.hours.get(isDate(body.date) ? weekdayOf(body.date) : -1), ctx.v.slotMinutes, ctx.rules, Date.now());
+  const check = checkBooking(body.date, Number(body.start), Number(body.slots), ctx.hours.get(isDate(body.date) ? weekdayOf(body.date) : -1), ctx.v.slotMinutes, rulesFor(ctx, unit.id), Date.now());
   if (!check.ok) return c.json({ error: check.error }, 400);
   const limit = limitError(ctx.v, body.date, Number(body.slots), Date.now());
   if (limit) return c.json({ error: limit }, 400);
@@ -186,7 +192,7 @@ booking.post("/api/bookings/:id/change", async (c) => {
   const ctx = await loadVenue(e.db, vr.slug);
   const unit = ctx?.units.find((u) => u.id === body.unitId);
   if (!ctx || !unit) return c.json({ error: "Unknown hall or pitch" }, 400);
-  const check = checkBooking(body.date, Number(body.start), Number(body.slots), ctx.hours.get(isDate(body.date) ? weekdayOf(body.date) : -1), ctx.v.slotMinutes, ctx.rules, Date.now());
+  const check = checkBooking(body.date, Number(body.start), Number(body.slots), ctx.hours.get(isDate(body.date) ? weekdayOf(body.date) : -1), ctx.v.slotMinutes, rulesFor(ctx, unit.id), Date.now());
   if (!check.ok) return c.json({ error: check.error }, 400);
   const limit = limitError(ctx.v, body.date, Number(body.slots), Date.now());
   if (limit) return c.json({ error: limit }, 400);

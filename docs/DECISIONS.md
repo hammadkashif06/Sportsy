@@ -90,3 +90,9 @@ Newest at the bottom. One line each: decision, then why.
 - Pitch flow and failure plan: to be discussed after Hammad's live-site testing and finalization.
 - Next: Hammad tests the live site (2026-12-29), then polish.
 - 2026-12-28: Google OAuth consent screen published ("In production") by Hammad, with branding links to the live site and `/privacy`. Authorized domain: `sportsy.workers.dev`. To re-check when a real domain is bought.
+
+## 2026-12-29: Halls and venue sites
+- Each hall or pitch has its own name, description, facilities and photos, and its own tab on the public page. Prices can be set per hall; a hall without its own prices uses the venue prices. Opening hours stay shared by the venue.
+- Venue site customization is the Simple level: logo, tagline, brand color (light theme only; dark keeps the agreed look), cover photo, sections on/off, announcement banner, links. A fuller builder is out of scope for the pitch.
+- Navigation: tabs (Home, Search, Bookings, Venues for owners, Account) at the bottom on phones and rounded tabs on desktop. Booking flow pages hide the tab bar and show back and home.
+- Creating a venue keeps a draft in the browser until it is submitted.

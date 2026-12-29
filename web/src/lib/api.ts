@@ -4,7 +4,13 @@ export interface Venue {
   description: string | null; address: string | null; phone: string | null;
   paymentInstructions: string | null; slotMinutes: number; pricePerSlot: number;
   hours: { weekday: number; opens: string; closes: string }[];
-  photos: string[]; units: { id: string; name: string }[];
+  photos: string[];
+  units: { id: string; name: string; description: string | null; facilities: string[]; photos: string[]; price: number }[];
+  site: {
+    tagline: string; accent: string; logo: string | null; banner: { on: boolean; text: string } | null;
+    links: { instagram?: string; facebook?: string; website?: string };
+    sections: { about: boolean; halls: boolean; gallery: boolean; prices: boolean; contact: boolean; hours: boolean };
+  };
   paymentWindowMinutes: number; minSlots: number; maxSlots: number; maxAdvanceDays: number;
 }
 

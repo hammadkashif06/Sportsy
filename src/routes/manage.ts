@@ -1,11 +1,12 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { createAuth } from "../auth";
 import { createDb, type Db } from "../db/client";
 import { areas, bookings, businessMembers, businessRoles, invitations, openingHours, priceRules, user, venuePhotos, venues, venueUnits } from "../db/schema";
 import { checkBooking, isDate, weekdayOf } from "../slots";
-import { expireStale, loadVenue } from "./booking";
+import { expireStale, loadVenue, rulesFor } from "./booking";
+import { parseForm, saveChildren } from "../venueForm";
 import { normalizeUsername } from "../username";
 import type { Env } from "../index";
 
@@ -150,7 +151,7 @@ manage.post("/api/owner/venues/:slug/bookings/:id/move", async (c) => {
   const ctx = await loadVenue(a.db, a.v.slug);
   const unit = ctx?.units.find((u) => u.id === b.unitId);
   if (!ctx || !unit) return c.json({ error: "Unknown hall or pitch" }, 400);
-  const check = checkBooking(b.date, Number(b.start), Number(b.slots), ctx.hours.get(weekdayOf(b.date)), ctx.v.slotMinutes, ctx.rules, Date.now());
+  const check = checkBooking(b.date, Number(b.start), Number(b.slots), ctx.hours.get(weekdayOf(b.date)), ctx.v.slotMinutes, rulesFor(ctx, unit.id), Date.now());
   if (!check.ok) return c.json({ error: check.error }, 400);
   try {
     await a.db.update(bookings).set({ unitId: unit.id, startsAt: check.startsAt, endsAt: check.endsAt, ...(row.status === "awaiting_payment" ? { price: check.price } : {}) }).where(eq(bookings.id, row.id));
@@ -185,7 +186,7 @@ manage.post("/api/owner/venues/:slug/block", async (c) => {
   const ctx = await loadVenue(a.db, a.v.slug);
   const unit = ctx?.units.find((u) => u.id === b.unitId);
   if (!ctx || !unit) return c.json({ error: "Unknown hall or pitch" }, 400);
-  const check = checkBooking(b.date, Number(b.start), Number(b.slots), ctx.hours.get(weekdayOf(b.date)), ctx.v.slotMinutes, ctx.rules, Date.now());
+  const check = checkBooking(b.date, Number(b.start), Number(b.slots), ctx.hours.get(weekdayOf(b.date)), ctx.v.slotMinutes, rulesFor(ctx, unit.id), Date.now());
   if (!check.ok) return c.json({ error: check.error }, 400);
   try {
     await a.db.insert(bookings).values({ businessId: a.v.businessId, venueId: a.v.id, unitId: unit.id, customerId: null, startsAt: check.startsAt, endsAt: check.endsAt, status: "blocked", price: 0 });
@@ -343,24 +344,34 @@ manage.post("/api/invitations/:id/:action", async (c) => {
 
 /* ---------- Venue settings: booking rules and pricing ---------- */
 const hhmm = (t: string) => t.slice(0, 5);
+type RuleIn = { weekdays: number[] | null; from: string; to: string; price: number };
 
-manage.get("/api/owner/venues/:slug/settings", async (c) => {
-  const a = await access(c, c.req.param("slug"));
-  if ("error" in a) return a.error;
-  if (!a.can("venue.edit")) return forbid(c);
-  const rows = await a.db.select().from(priceRules).where(eq(priceRules.venueId, a.v.id));
-  // Rows with the same time range and price are shown as one rule covering several days.
-  const groups = new Map<string, { weekdays: number[] | null; from: string; to: string; price: number }>();
+// Rows with the same time range and price are shown as one rule covering several days.
+function groupRules(rows: { weekday: number | null; fromTime: string; toTime: string; price: number }[]): RuleIn[] {
+  const groups = new Map<string, RuleIn>();
   for (const r of rows) {
     const key = `${r.fromTime}|${r.toTime}|${r.price}`;
     const g = groups.get(key) ?? { weekdays: [] as number[] | null, from: hhmm(r.fromTime), to: r.toTime.startsWith("23:59") ? "24:00" : hhmm(r.toTime), price: r.price };
     if (r.weekday === null) g.weekdays = null; else if (g.weekdays) g.weekdays.push(r.weekday);
     groups.set(key, g);
   }
+  return [...groups.values()];
+}
+
+manage.get("/api/owner/venues/:slug/settings", async (c) => {
+  const a = await access(c, c.req.param("slug"));
+  if ("error" in a) return a.error;
+  if (!a.can("venue.edit")) return forbid(c);
+  const [rows, units] = await Promise.all([
+    a.db.select().from(priceRules).where(eq(priceRules.venueId, a.v.id)),
+    a.db.select({ id: venueUnits.id, name: venueUnits.name }).from(venueUnits).where(eq(venueUnits.venueId, a.v.id)).orderBy(venueUnits.sortOrder),
+  ]);
+  const unitRules: Record<string, RuleIn[] | null> = {};
+  for (const u of units) { const own = rows.filter((r) => r.unitId === u.id); unitRules[u.id] = own.length ? groupRules(own) : null; }
   return c.json({
     name: a.v.name, slotMinutes: a.v.slotMinutes,
     paymentWindowMinutes: a.v.paymentWindowMinutes, minSlots: a.v.minSlots, maxSlots: a.v.maxSlots, maxAdvanceDays: a.v.maxAdvanceDays,
-    rules: [...groups.values()],
+    rules: groupRules(rows.filter((r) => !r.unitId)), units, unitRules,
   });
 });
 
@@ -370,30 +381,94 @@ manage.put("/api/owner/venues/:slug/settings", async (c) => {
   if (!a.can("venue.edit")) return forbid(c);
   const b = (await c.req.json().catch(() => null)) as {
     paymentWindowMinutes?: number; minSlots?: number; maxSlots?: number; maxAdvanceDays?: number;
-    rules?: { weekdays: number[] | null; from: string; to: string; price: number }[];
+    rules?: RuleIn[]; unitRules?: Record<string, RuleIn[] | null>;
   } | null;
   if (!b) return c.json({ error: "Invalid request" }, 400);
   const int = (n: unknown, lo: number, hi: number) => Number.isInteger(n) && (n as number) >= lo && (n as number) <= hi;
   if (!int(b.paymentWindowMinutes, 15, 60 * 24 * 30)) return c.json({ error: "Payment window must be between 15 minutes and 30 days." }, 400);
   if (!int(b.maxSlots, 1, 12)) return c.json({ error: "Check the longest booking length." }, 400);
   if (!int(b.maxAdvanceDays, 1, 365)) return c.json({ error: "Advance booking must be between 1 and 365 days." }, 400);
-  const rules = Array.isArray(b.rules) ? b.rules : [];
-  if (rules.length < 1 || rules.length > 12) return c.json({ error: "Add between 1 and 12 price rules." }, 400);
-  const rows: { venueId: string; weekday: number | null; fromTime: string; toTime: string; price: number }[] = [];
-  for (const r of rules) {
-    const t = /^([01]\d|2[0-3]):[0-5]\d$/;
-    if (!t.test(r.from) || !(t.test(r.to) || r.to === "24:00") || !int(r.price, 0, 1_000_000)) return c.json({ error: "Check the times and prices." }, 400);
-    const toMin = (x: string) => (x === "24:00" ? 1440 : Number(x.slice(0, 2)) * 60 + Number(x.slice(3)));
-    if (toMin(r.to) <= toMin(r.from)) return c.json({ error: "A rule must end after it starts." }, 400);
-    const days = r.weekdays === null || !Array.isArray(r.weekdays) || r.weekdays.length === 0 || r.weekdays.length === 7 ? [null] : r.weekdays;
-    for (const d of days) {
-      if (d !== null && !int(d, 0, 6)) return c.json({ error: "Invalid day." }, 400);
-      rows.push({ venueId: a.v.id, weekday: d, fromTime: r.from + ":00", toTime: r.to === "24:00" ? "23:59:59" : r.to + ":00", price: r.price });
+
+  const units = await a.db.select({ id: venueUnits.id }).from(venueUnits).where(eq(venueUnits.venueId, a.v.id));
+  const rows: { venueId: string; unitId: string | null; weekday: number | null; fromTime: string; toTime: string; price: number }[] = [];
+  const build = (rules: RuleIn[], unitId: string | null): string | null => {
+    if (rules.length < 1 || rules.length > 12) return "Add between 1 and 12 price rules.";
+    for (const r of rules) {
+      const t = /^([01]\d|2[0-3]):[0-5]\d$/;
+      if (!t.test(r.from) || !(t.test(r.to) || r.to === "24:00") || !int(r.price, 0, 1_000_000)) return "Check the times and prices.";
+      const toMin = (x: string) => (x === "24:00" ? 1440 : Number(x.slice(0, 2)) * 60 + Number(x.slice(3)));
+      if (toMin(r.to) <= toMin(r.from)) return "A rule must end after it starts.";
+      const days = r.weekdays === null || !Array.isArray(r.weekdays) || r.weekdays.length === 0 || r.weekdays.length === 7 ? [null] : r.weekdays;
+      for (const d of days) {
+        if (d !== null && !int(d, 0, 6)) return "Invalid day.";
+        rows.push({ venueId: a.v.id, unitId, weekday: d, fromTime: r.from + ":00", toTime: r.to === "24:00" ? "23:59:59" : r.to + ":00", price: r.price });
+      }
     }
+    return null;
+  };
+  const e0 = build(Array.isArray(b.rules) ? b.rules : [], null);
+  if (e0) return c.json({ error: e0 }, 400);
+  for (const u of units) {
+    const own = b.unitRules?.[u.id];
+    if (Array.isArray(own)) { const e = build(own, u.id); if (e) return c.json({ error: e }, 400); }
   }
   await a.db.update(venues).set({ paymentWindowMinutes: b.paymentWindowMinutes!, minSlots: 1, maxSlots: b.maxSlots!, maxAdvanceDays: b.maxAdvanceDays!, updatedAt: new Date() }).where(eq(venues.id, a.v.id));
   await a.db.delete(priceRules).where(eq(priceRules.venueId, a.v.id));
   await a.db.insert(priceRules).values(rows);
+  return c.json({ ok: true });
+});
+
+/* ---------- Venue site: public page customization ---------- */
+const COLOR = /^#[0-9a-fA-F]{6}$/;
+manage.get("/api/owner/venues/:slug/site", async (c) => {
+  const a = await access(c, c.req.param("slug"));
+  if ("error" in a) return a.error;
+  if (!a.can("venue.edit")) return forbid(c);
+  const site = (a.v.site ?? {}) as Record<string, any>;
+  const photos = await a.db.select({ id: venuePhotos.id }).from(venuePhotos).where(and(eq(venuePhotos.venueId, a.v.id), isNull(venuePhotos.unitId))).orderBy(venuePhotos.sortOrder);
+  return c.json({
+    name: a.v.name, slug: a.v.slug,
+    tagline: site.tagline ?? "", accent: site.accent ?? "", coverPhotoId: site.coverPhotoId ?? null, logoPhotoId: site.logoPhotoId ?? null,
+    banner: { on: !!site.banner?.on, text: site.banner?.text ?? "" },
+    links: { instagram: "", facebook: "", website: "", ...(site.links ?? {}) },
+    sections: { about: true, halls: true, gallery: true, prices: true, contact: true, hours: true, ...(site.sections ?? {}) },
+    photos: photos.map((p) => p.id).filter((id) => id !== site.logoPhotoId),
+  });
+});
+
+manage.put("/api/owner/venues/:slug/site", async (c) => {
+  const a = await access(c, c.req.param("slug"));
+  if ("error" in a) return a.error;
+  if (!a.can("venue.edit")) return forbid(c);
+  const b = await c.req.json<Record<string, any>>().catch(() => null);
+  if (!b) return c.json({ error: "Invalid request" }, 400);
+  const prev = (a.v.site ?? {}) as Record<string, any>;
+  const accent = String(b.accent ?? "");
+  if (accent && !COLOR.test(accent)) return c.json({ error: "Pick a valid color." }, 400);
+  const url = (u: unknown) => { const x = String(u ?? "").trim().slice(0, 200); return !x || /^https?:\/\/[^\s]+$/i.test(x) ? x : null; };
+  const links = { instagram: url(b.links?.instagram), facebook: url(b.links?.facebook), website: url(b.links?.website) };
+  if (Object.values(links).some((x) => x === null)) return c.json({ error: "Links must start with http:// or https://" }, 400);
+  const S = ["about", "halls", "gallery", "prices", "contact", "hours"];
+  const sections = Object.fromEntries(S.map((k) => [k, b.sections?.[k] !== false]));
+  let logoPhotoId: string | null = prev.logoPhotoId ?? null;
+  if (b.removeLogo && logoPhotoId) { await a.db.delete(venuePhotos).where(eq(venuePhotos.id, logoPhotoId)); logoPhotoId = null; }
+  if (typeof b.newLogo === "string" && b.newLogo) {
+    const m = /^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(b.newLogo);
+    if (!m || m[2].length > 120_000) return c.json({ error: "Logo is invalid or too large." }, 400);
+    if (logoPhotoId) await a.db.delete(venuePhotos).where(eq(venuePhotos.id, logoPhotoId));
+    const [row] = await a.db.insert(venuePhotos).values({ businessId: a.v.businessId, venueId: a.v.id, contentType: `image/${m[1]}`, dataBase64: m[2], sortOrder: 999 }).returning({ id: venuePhotos.id });
+    logoPhotoId = row.id;
+  }
+  let coverPhotoId: string | null = null;
+  if (typeof b.coverPhotoId === "string") {
+    const [ok] = await a.db.select({ id: venuePhotos.id }).from(venuePhotos).where(and(eq(venuePhotos.id, b.coverPhotoId), eq(venuePhotos.venueId, a.v.id), isNull(venuePhotos.unitId))).limit(1);
+    coverPhotoId = ok?.id ?? null;
+  }
+  const site = {
+    tagline: String(b.tagline ?? "").trim().slice(0, 100), accent, coverPhotoId, logoPhotoId,
+    banner: { on: !!b.banner?.on, text: String(b.banner?.text ?? "").trim().slice(0, 160) }, links, sections,
+  };
+  await a.db.update(venues).set({ site, updatedAt: new Date() }).where(eq(venues.id, a.v.id));
   return c.json({ ok: true });
 });
 
@@ -406,16 +481,17 @@ manage.get("/api/owner/venues/:slug/details", async (c) => {
   const [hours, units, photos, areaList] = await Promise.all([
     a.db.select().from(openingHours).where(eq(openingHours.venueId, a.v.id)),
     a.db.select().from(venueUnits).where(eq(venueUnits.venueId, a.v.id)).orderBy(venueUnits.sortOrder),
-    a.db.select({ id: venuePhotos.id }).from(venuePhotos).where(eq(venuePhotos.venueId, a.v.id)).orderBy(venuePhotos.sortOrder),
+    a.db.select({ id: venuePhotos.id, unitId: venuePhotos.unitId }).from(venuePhotos).where(eq(venuePhotos.venueId, a.v.id)).orderBy(venuePhotos.sortOrder),
     a.db.select().from(areas).orderBy(areas.name),
   ]);
   const v = a.v;
+  const logo = ((v.site ?? {}) as { logoPhotoId?: string }).logoPhotoId;
   return c.json({
     slug: v.slug, name: v.name, type: v.type, areaId: v.areaId, address: v.address ?? "", phone: v.phone ?? "",
     description: v.description ?? "", pay: v.paymentInstructions ?? "", slotMinutes: v.slotMinutes, published: v.published,
     hours: Array.from({ length: 7 }, (_, d) => { const h = hours.find((x) => x.weekday === d); return { weekday: d, open: !!h, opens: h ? hhmm(h.opensAt) : "09:00", closes: h ? hhmm(h.closesAt) : "23:00" }; }),
-    units: units.map((u) => ({ id: u.id, name: u.name })),
-    photos: photos.map((p) => p.id),
+    units: units.map((u) => ({ id: u.id, name: u.name, description: u.description ?? "", facilities: u.facilities, keepPhotos: photos.filter((p) => p.unitId === u.id).map((p) => p.id), addPhotos: [] })),
+    photos: photos.filter((p) => !p.unitId && p.id !== logo).map((p) => p.id),
     areas: areaList.map((x) => ({ id: x.id, name: x.name, city: x.city })),
   });
 });
@@ -426,58 +502,16 @@ manage.put("/api/owner/venues/:slug/details", async (c) => {
   if (!a.can("venue.edit")) return forbid(c);
   const b = await c.req.json<Record<string, any>>().catch(() => null);
   if (!b) return c.json({ error: "Bad request" }, 400);
-  const name = String(b.name ?? "").trim().slice(0, 80);
-  if (!name) return c.json({ error: "Enter a venue name" }, 400);
-  const type = b.type === "ground" ? "ground" : "indoor";
-  const slotMinutes = [60, 90, 120].includes(Number(b.slotMinutes)) ? Number(b.slotMinutes) : 60;
-  const timeOk = (t: unknown) => /^\d{2}:\d{2}$/.test(String(t));
-  const hrs = (Array.isArray(b.hours) ? b.hours : []) as { weekday: number; open: boolean; opens: string; closes: string }[];
-  for (const h of hrs) if (h.open && (!timeOk(h.opens) || !timeOk(h.closes) || h.opens >= h.closes)) return c.json({ error: "Closing time must be after opening time" }, 400);
-  const units = ((Array.isArray(b.units) ? b.units : []) as { id?: string; name: string }[]).map((u) => ({ id: u.id, name: String(u.name ?? "").trim().slice(0, 40) }));
-  if (units.length < 1 || units.length > 12 || units.some((u) => !u.name)) return c.json({ error: "Add at least one hall or pitch, each with a name" }, 400);
-  const keep = (Array.isArray(b.keepPhotos) ? b.keepPhotos : []) as string[];
-  const add: string[] = [];
-  for (const p of (Array.isArray(b.addPhotos) ? b.addPhotos : []).slice(0, 6)) {
-    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(p));
-    if (!m || m[1].length > 300_000) return c.json({ error: "A photo is invalid or too large" }, 400);
-    add.push(m[1]);
-  }
-  if (keep.length + add.length > 6) return c.json({ error: "Up to 6 photos" }, 400);
-  const { db, v } = a;
-  const [area] = await db.select().from(areas).where(eq(areas.id, String(b.areaId))).limit(1);
+  const parsed = parseForm(b);
+  if ("error" in parsed) return c.json({ error: parsed.error }, 400);
+  const d = parsed.data;
+  const [area] = await a.db.select().from(areas).where(eq(areas.id, d.areaId)).limit(1);
   if (!area) return c.json({ error: "Pick an area" }, 400);
-
-  // Halls or pitches that were removed: only allowed when they have no bookings.
-  const existing = await db.select().from(venueUnits).where(eq(venueUnits.venueId, v.id));
-  const keepIds = new Set(units.filter((u) => u.id).map((u) => u.id));
-  const removed = existing.filter((u) => !keepIds.has(u.id));
-  if (removed.length) {
-    const used = await db.select({ id: bookings.unitId }).from(bookings).where(inArray(bookings.unitId, removed.map((u) => u.id))).limit(1);
-    if (used.length) return c.json({ error: "A hall or pitch with bookings can't be removed. Rename it instead." }, 409);
-  }
-
-  await db.update(venues).set({
-    name, type, areaId: area.id, slotMinutes, published: b.published !== false,
-    address: String(b.address ?? "").slice(0, 200) || null, phone: String(b.phone ?? "").slice(0, 30) || null,
-    description: String(b.description ?? "").slice(0, 600) || null, paymentInstructions: String(b.pay ?? "").slice(0, 400) || null,
-    updatedAt: new Date(),
-  }).where(eq(venues.id, v.id));
-
-  await db.delete(openingHours).where(eq(openingHours.venueId, v.id));
-  const open = hrs.filter((h) => h.open && h.weekday >= 0 && h.weekday <= 6);
-  if (open.length) await db.insert(openingHours).values(open.map((h) => ({ venueId: v.id, weekday: h.weekday, opensAt: h.opens + ":00", closesAt: h.closes + ":00" })));
-
-  if (removed.length) await db.delete(venueUnits).where(inArray(venueUnits.id, removed.map((u) => u.id)));
-  for (const [i, u] of units.entries()) {
-    if (u.id && existing.some((e) => e.id === u.id)) await db.update(venueUnits).set({ name: u.name, sortOrder: i }).where(and(eq(venueUnits.id, u.id), eq(venueUnits.venueId, v.id)));
-    else await db.insert(venueUnits).values({ businessId: v.businessId, venueId: v.id, name: u.name, sortOrder: i });
-  }
-
-  const photos = await db.select({ id: venuePhotos.id }).from(venuePhotos).where(eq(venuePhotos.venueId, v.id));
-  const keepValid = keep.filter((id) => photos.some((p) => p.id === id));
-  const drop = photos.filter((p) => !keepValid.includes(p.id));
-  if (drop.length) await db.delete(venuePhotos).where(inArray(venuePhotos.id, drop.map((p) => p.id)));
-  for (const [i, id] of keepValid.entries()) await db.update(venuePhotos).set({ sortOrder: i }).where(eq(venuePhotos.id, id));
-  if (add.length) await db.insert(venuePhotos).values(add.map((data, i) => ({ businessId: v.businessId, venueId: v.id, dataBase64: data, sortOrder: keepValid.length + i })));
+  const err = await saveChildren(a.db, a.v, d);
+  if (err) return c.json({ error: err }, 409);
+  await a.db.update(venues).set({
+    name: d.name, type: d.type, areaId: area.id, slotMinutes: d.slotMinutes, published: d.published,
+    address: d.address || null, phone: d.phone, description: d.description || null, paymentInstructions: d.pay || null, updatedAt: new Date(),
+  }).where(eq(venues.id, a.v.id));
   return c.json({ ok: true });
 });

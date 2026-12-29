@@ -31,7 +31,7 @@ api.get("/api/search", async (c) => {
   const [prices, photos, units] = ids.length
     ? await Promise.all([
         db.select({ venueId: priceRules.venueId, price: priceRules.price }).from(priceRules).where(inArray(priceRules.venueId, ids)),
-        db.select({ id: venuePhotos.id, venueId: venuePhotos.venueId }).from(venuePhotos).where(inArray(venuePhotos.venueId, ids)).orderBy(asc(venuePhotos.sortOrder)),
+        db.select({ id: venuePhotos.id, venueId: venuePhotos.venueId, unitId: venuePhotos.unitId }).from(venuePhotos).where(inArray(venuePhotos.venueId, ids)).orderBy(asc(venuePhotos.sortOrder)),
         db.select({ venueId: venueUnits.venueId }).from(venueUnits).where(inArray(venueUnits.venueId, ids)),
       ])
     : [[], [], []];
@@ -40,7 +40,7 @@ api.get("/api/search", async (c) => {
     venues: rows.map((r) => ({
       name: r.name, slug: r.slug, type: r.type, slotMinutes: r.slotMinutes, area: `${r.areaName}, ${r.city}`,
       price: Math.min(...prices.filter((p) => p.venueId === r.id).map((p) => p.price), Infinity) === Infinity ? 0 : Math.min(...prices.filter((p) => p.venueId === r.id).map((p) => p.price)),
-      cover: photos.find((p) => p.venueId === r.id)?.id ?? null,
+      cover: (photos.find((p) => p.venueId === r.id && !p.unitId) ?? photos.find((p) => p.venueId === r.id))?.id ?? null,
       units: units.filter((u) => u.venueId === r.id).length,
     })),
   });
@@ -53,13 +53,18 @@ api.get("/api/venues/:slug", async (c) => {
   const [[area], [cat], photos, units, hours, prices] = await Promise.all([
     db.select().from(areas).where(eq(areas.id, v.areaId)).limit(1),
     db.select().from(categories).where(eq(categories.id, v.categoryId)).limit(1),
-    db.select({ id: venuePhotos.id }).from(venuePhotos).where(eq(venuePhotos.venueId, v.id)).orderBy(venuePhotos.sortOrder),
-    db.select({ id: venueUnits.id, name: venueUnits.name }).from(venueUnits).where(eq(venueUnits.venueId, v.id)).orderBy(venueUnits.sortOrder),
+    db.select({ id: venuePhotos.id, unitId: venuePhotos.unitId }).from(venuePhotos).where(eq(venuePhotos.venueId, v.id)).orderBy(venuePhotos.sortOrder),
+    db.select({ id: venueUnits.id, name: venueUnits.name, description: venueUnits.description, facilities: venueUnits.facilities }).from(venueUnits).where(eq(venueUnits.venueId, v.id)).orderBy(venueUnits.sortOrder),
     db.select().from(openingHours).where(eq(openingHours.venueId, v.id)),
     db.select().from(priceRules).where(eq(priceRules.venueId, v.id)),
   ]);
+  const site = (v.site ?? {}) as Record<string, any>;
+  const gallery = photos.filter((p) => !p.unitId && p.id !== site.logoPhotoId).map((p) => p.id);
+  if (site.coverPhotoId && gallery.includes(site.coverPhotoId)) gallery.unshift(...gallery.splice(gallery.indexOf(site.coverPhotoId), 1));
+  const unitPrice = (id: string) => { const own = prices.filter((p) => p.unitId === id); const list = own.length ? own : prices.filter((p) => !p.unitId); return list.length ? Math.min(...list.map((p) => p.price)) : 0; };
   c.header("cache-control", "public, max-age=30");
   return c.json({
+    site: { tagline: site.tagline ?? "", accent: site.accent ?? "", logo: site.logoPhotoId ?? null, banner: site.banner ?? null, links: site.links ?? {}, sections: { about: true, halls: true, gallery: true, prices: true, contact: true, hours: true, ...(site.sections ?? {}) } },
     name: v.name, slug: v.slug, type: v.type, sport: cat?.name ?? "Cricket",
     area: area ? { name: area.name, city: area.city } : null,
     description: v.description, address: v.address, phone: v.phone,
@@ -67,7 +72,7 @@ api.get("/api/venues/:slug", async (c) => {
     paymentWindowMinutes: v.paymentWindowMinutes, minSlots: v.minSlots, maxSlots: v.maxSlots, maxAdvanceDays: v.maxAdvanceDays,
     pricePerSlot: prices.length ? Math.min(...prices.map((p) => p.price)) : 0,
     hours: hours.map((h) => ({ weekday: h.weekday, opens: h.opensAt.slice(0, 5), closes: h.closesAt.slice(0, 5) })),
-    photos: photos.map((p) => p.id),
-    units,
+    photos: gallery,
+    units: units.map((u) => ({ id: u.id, name: u.name, description: u.description, facilities: u.facilities, photos: photos.filter((p) => p.unitId === u.id).map((p) => p.id), price: unitPrice(u.id) })),
   });
 });
