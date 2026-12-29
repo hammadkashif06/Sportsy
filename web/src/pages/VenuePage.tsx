@@ -68,7 +68,7 @@ export function VenuePage() {
   ].filter(Boolean) as { Icon: typeof Globe; href: string; label: string }[];
 
   return (
-    <div className="themed site-accent min-h-dvh bg-bg pb-24 text-fg lg:pb-16" style={site.accent ? ({ "--site-accent": site.accent } as React.CSSProperties) : undefined}>
+    <div className="themed min-h-dvh bg-bg pb-24 text-fg lg:pb-16">
       {site.banner?.on && site.banner.text && <div className="bg-tag px-4 py-2 text-center text-sm font-medium text-tag-fg">{site.banner.text}</div>}
       <div className="mx-auto w-full max-w-6xl lg:px-8">
         <TopBar className="hidden lg:flex" />

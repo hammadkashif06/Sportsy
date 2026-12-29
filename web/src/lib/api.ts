@@ -7,7 +7,7 @@ export interface Venue {
   photos: string[];
   units: { id: string; name: string; description: string | null; facilities: string[]; photos: string[]; price: number }[];
   site: {
-    tagline: string; accent: string; logo: string | null; banner: { on: boolean; text: string } | null;
+    tagline: string; logo: string | null; banner: { on: boolean; text: string } | null;
     links: { instagram?: string; facebook?: string; website?: string };
     sections: { about: boolean; halls: boolean; gallery: boolean; prices: boolean; contact: boolean; hours: boolean };
   };

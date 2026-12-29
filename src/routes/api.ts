@@ -64,7 +64,7 @@ api.get("/api/venues/:slug", async (c) => {
   const unitPrice = (id: string) => { const own = prices.filter((p) => p.unitId === id); const list = own.length ? own : prices.filter((p) => !p.unitId); return list.length ? Math.min(...list.map((p) => p.price)) : 0; };
   c.header("cache-control", "public, max-age=30");
   return c.json({
-    site: { tagline: site.tagline ?? "", accent: site.accent ?? "", logo: site.logoPhotoId ?? null, banner: site.banner ?? null, links: site.links ?? {}, sections: { about: true, halls: true, gallery: true, prices: true, contact: true, hours: true, ...(site.sections ?? {}) } },
+    site: { tagline: site.tagline ?? "", logo: site.logoPhotoId ?? null, banner: site.banner ?? null, links: site.links ?? {}, sections: { about: true, halls: true, gallery: true, prices: true, contact: true, hours: true, ...(site.sections ?? {}) } },
     name: v.name, slug: v.slug, type: v.type, sport: cat?.name ?? "Cricket",
     area: area ? { name: area.name, city: area.city } : null,
     description: v.description, address: v.address, phone: v.phone,

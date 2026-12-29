@@ -47,8 +47,17 @@ html.vt *, html.vt *::before, html.vt *::after { transition: none !important; }
 html { font-size: 15px; }
 @media (min-width: 1024px) { html { font-size: 16px; } }
 
-/* Venue site accent chosen by the owner (light theme only; dark keeps the agreed design) */
-html:not(.dark) .site-accent {
-  --brand: var(--site-accent); --tag-fg: var(--site-accent); --tag: color-mix(in srgb, var(--site-accent) 11%, #fff);
-  --pick-fill: var(--site-accent); --pick-stroke: var(--site-accent); --free-border: var(--site-accent); --free-fg: var(--site-accent);
+
+/* Chart colors (dashboard insights). Dark values are stepped for the dark surface. */
+:root {
+  --viz-bar: #2F7D57; --viz-grid: #E9E3D5; --viz-axis: #8A9189;
+  --viz-1: #257de0; --viz-2: #f47230; --viz-3: #00b894; --viz-4: #f2a600;
+  --viz-ok: #008a17; --viz-wait: #f2a600; --viz-off: #A59D8A;
+  --heat-0: #EFEADD; --heat-1: #CFE5D8; --heat-2: #9FCDB1; --heat-3: #5FAE83; --heat-4: #2F7D57; --heat-5: #1D4A35;
+}
+.dark {
+  --viz-bar: #34D399; --viz-grid: #2A2A2C; --viz-axis: #7A7A7F;
+  --viz-1: #338ced; --viz-2: #e76624; --viz-3: #00a888; --viz-4: #d28e05;
+  --viz-ok: #0aac23; --viz-wait: #d28e05; --viz-off: #5C5C60;
+  --heat-0: #232325; --heat-1: #1B3A2D; --heat-2: #1F5B43; --heat-3: #20805B; --heat-4: #25A878; --heat-5: #34D399;
 }

@@ -66,7 +66,7 @@ export function VenueSettings() {
           <div className="flex items-center justify-between gap-4"><div><h2 className="text-base font-semibold">Venue details</h2><p className="mt-1 text-sm text-muted">Name, photos, hours, halls, payment details</p></div><Button asChild variant="outline" className="h-10 px-4 text-sm"><Link to={`/owner/${slug}/edit`}>Edit</Link></Button></div>
         </Card>
         <Card>
-          <div className="flex items-center justify-between gap-4"><div><h2 className="text-base font-semibold">Venue site</h2><p className="mt-1 text-sm text-muted">Logo, tagline, color, sections, banner, links</p></div><Button asChild variant="outline" className="h-10 px-4 text-sm"><Link to={`/owner/${slug}/site`}>Customize</Link></Button></div>
+          <div className="flex items-center justify-between gap-4"><div><h2 className="text-base font-semibold">Venue site</h2><p className="mt-1 text-sm text-muted">Logo, tagline, cover, sections, banner, links</p></div><Button asChild variant="outline" className="h-10 px-4 text-sm"><Link to={`/owner/${slug}/site`}>Customize</Link></Button></div>
         </Card>
         <Card>
           <h2 className="text-base font-semibold">Booking rules</h2>

@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Ban, CalendarDays, CheckCircle2, CircleDollarSign, Clock, ExternalLink, Phone, Settings, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, Chip, PageFrame, fieldClass } from "@/components/PageFrame";
+import { Insights } from "@/pages/owner/Insights";
 import { Team } from "@/pages/owner/Team";
 import { payWithin, pkr } from "@/lib/api";
 
@@ -150,7 +151,7 @@ export function Dashboard() {
   const { slug = "" } = useParams();
   const [data, setData] = useState<DashData | null>(null);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"bookings" | "team">("bookings");
+  const [tab, setTab] = useState<"bookings" | "insights" | "team">("bookings");
   const [filter, setFilter] = useState<"awaiting" | "upcoming" | "past">("awaiting");
   const [busyId, setBusyId] = useState("");
   const [block, setBlock] = useState(false);
@@ -196,7 +197,7 @@ export function Dashboard() {
         {data.can.edit && <Button asChild variant="outline" className="h-10 px-3 text-sm sm:px-4"><Link to={`/owner/${data.venue.slug}/settings`}><Settings size={15} className="sm:mr-1.5" /><span className="hidden sm:inline">Settings</span></Link></Button>}
         <Button asChild variant="outline" className="hidden h-10 px-4 text-sm sm:inline-flex"><a href={`/v/${data.venue.slug}`}><ExternalLink size={15} className="mr-1.5" />View page</a></Button>
       </div>}>
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className={`mt-6 grid-cols-2 gap-3 lg:grid-cols-4 ${tab === "insights" ? "hidden" : "grid"}`}>
         <Stat Icon={CalendarDays} label="Confirmed bookings" value={String(data.stats.totalBookings)} />
         <Stat Icon={CircleDollarSign} label="Revenue" value={pkr(data.stats.revenue)} />
         <Stat Icon={Wallet} label="This month" value={pkr(data.stats.monthRevenue)} />
@@ -205,6 +206,7 @@ export function Dashboard() {
 
       <div className="mt-6 flex items-center gap-2 overflow-x-auto" role="tablist">
         <Chip on={tab === "bookings"} onClick={() => setTab("bookings")}>Bookings</Chip>
+        <Chip on={tab === "insights"} onClick={() => setTab("insights")}>Insights</Chip>
         {data.can.team && <Chip on={tab === "team"} onClick={() => setTab("team")}>Team</Chip>}
         {tab === "bookings" && data.can.manage && <Button variant="outline" className="ml-auto h-10 shrink-0 px-4 text-sm" onClick={() => setBlock(true)}><Ban size={15} className="mr-1.5" />Block time</Button>}
       </div>
@@ -223,7 +225,7 @@ export function Dashboard() {
             <ul className="mt-4 grid gap-3 md:grid-cols-2">{list.map((b) => <BookingRow key={b.id} b={b} can={data.can.manage} busy={busyId === b.id} onAct={act} onMove={setMoving} onExpiry={setExpiry} />)}</ul>
           )}
         </>
-      ) : <Team slug={slug} />}
+      ) : tab === "insights" ? <Insights slug={slug} /> : <Team slug={slug} />}
 
       {moving && <MoveSheet b={moving} data={data} slug={slug} onClose={() => setMoving(null)} onDone={() => { setMoving(null); load(); }} />}
       {block && <BlockSheet data={data} slug={slug} onClose={() => setBlock(false)} onDone={() => { setBlock(false); load(); }} />}

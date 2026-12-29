@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
-import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt, ne } from "drizzle-orm";
 import { createAuth } from "../auth";
 import { createDb, type Db } from "../db/client";
 import { areas, bookings, businessMembers, businessRoles, invitations, openingHours, priceRules, user, venuePhotos, venues, venueUnits } from "../db/schema";
@@ -419,7 +419,6 @@ manage.put("/api/owner/venues/:slug/settings", async (c) => {
 });
 
 /* ---------- Venue site: public page customization ---------- */
-const COLOR = /^#[0-9a-fA-F]{6}$/;
 manage.get("/api/owner/venues/:slug/site", async (c) => {
   const a = await access(c, c.req.param("slug"));
   if ("error" in a) return a.error;
@@ -428,7 +427,7 @@ manage.get("/api/owner/venues/:slug/site", async (c) => {
   const photos = await a.db.select({ id: venuePhotos.id }).from(venuePhotos).where(and(eq(venuePhotos.venueId, a.v.id), isNull(venuePhotos.unitId))).orderBy(venuePhotos.sortOrder);
   return c.json({
     name: a.v.name, slug: a.v.slug,
-    tagline: site.tagline ?? "", accent: site.accent ?? "", coverPhotoId: site.coverPhotoId ?? null, logoPhotoId: site.logoPhotoId ?? null,
+    tagline: site.tagline ?? "", coverPhotoId: site.coverPhotoId ?? null, logoPhotoId: site.logoPhotoId ?? null,
     banner: { on: !!site.banner?.on, text: site.banner?.text ?? "" },
     links: { instagram: "", facebook: "", website: "", ...(site.links ?? {}) },
     sections: { about: true, halls: true, gallery: true, prices: true, contact: true, hours: true, ...(site.sections ?? {}) },
@@ -443,8 +442,6 @@ manage.put("/api/owner/venues/:slug/site", async (c) => {
   const b = await c.req.json<Record<string, any>>().catch(() => null);
   if (!b) return c.json({ error: "Invalid request" }, 400);
   const prev = (a.v.site ?? {}) as Record<string, any>;
-  const accent = String(b.accent ?? "");
-  if (accent && !COLOR.test(accent)) return c.json({ error: "Pick a valid color." }, 400);
   const url = (u: unknown) => { const x = String(u ?? "").trim().slice(0, 200); return !x || /^https?:\/\/[^\s]+$/i.test(x) ? x : null; };
   const links = { instagram: url(b.links?.instagram), facebook: url(b.links?.facebook), website: url(b.links?.website) };
   if (Object.values(links).some((x) => x === null)) return c.json({ error: "Links must start with http:// or https://" }, 400);
@@ -465,7 +462,7 @@ manage.put("/api/owner/venues/:slug/site", async (c) => {
     coverPhotoId = ok?.id ?? null;
   }
   const site = {
-    tagline: String(b.tagline ?? "").trim().slice(0, 100), accent, coverPhotoId, logoPhotoId,
+    tagline: String(b.tagline ?? "").trim().slice(0, 100), coverPhotoId, logoPhotoId,
     banner: { on: !!b.banner?.on, text: String(b.banner?.text ?? "").trim().slice(0, 160) }, links, sections,
   };
   await a.db.update(venues).set({ site, updatedAt: new Date() }).where(eq(venues.id, a.v.id));
@@ -514,4 +511,44 @@ manage.put("/api/owner/venues/:slug/details", async (c) => {
     address: d.address || null, phone: d.phone, description: d.description || null, paymentInstructions: d.pay || null, updatedAt: new Date(),
   }).where(eq(venues.id, a.v.id));
   return c.json({ ok: true });
+});
+
+/* ---------- Insights: numbers behind the dashboard charts ---------- */
+const KHI = 5 * 3600e3; // venue time is Asia/Karachi (UTC+5, no daylight saving)
+manage.get("/api/owner/venues/:slug/insights", async (c) => {
+  const a = await access(c, c.req.param("slug"));
+  if ("error" in a) return a.error;
+  if (!a.can("bookings.view")) return forbid(c);
+  const days = [7, 30, 90].includes(Number(c.req.query("days"))) ? Number(c.req.query("days")) : 30;
+  const dayStart = (ms: number) => Math.floor((ms + KHI) / 86400e3) * 86400e3 - KHI; // 00:00 Karachi
+  const today = dayStart(Date.now());
+  const from = today - (days - 1) * 86400e3;
+  const to = today + 86400e3;
+  const rows = await a.db.select({ unitId: bookings.unitId, startsAt: bookings.startsAt, status: bookings.status, price: bookings.price })
+    .from(bookings).where(and(eq(bookings.venueId, a.v.id), gte(bookings.startsAt, new Date(from)), lt(bookings.startsAt, new Date(to))));
+  const units = await a.db.select({ id: venueUnits.id, name: venueUnits.name }).from(venueUnits).where(eq(venueUnits.venueId, a.v.id)).orderBy(venueUnits.sortOrder);
+  const iso = (ms: number) => new Date(ms + KHI).toISOString().slice(0, 10);
+  const series = Array.from({ length: days }, (_, i) => ({ d: iso(from + i * 86400e3), bookings: 0, revenue: 0 }));
+  const heat = Array.from({ length: 7 }, () => Array<number>(24).fill(0));
+  const halls = new Map(units.map((u) => [u.id, { name: u.name, bookings: 0, revenue: 0 }]));
+  const status = { confirmed: 0, awaiting: 0, cancelled: 0 };
+  let revenue = 0, awaitingValue = 0;
+  for (const r of rows) {
+    if (r.status === "blocked") continue;
+    if (r.status === "cancelled") { status.cancelled++; continue; }
+    const t = r.startsAt.getTime();
+    const day = series[Math.floor((dayStart(t) - from) / 86400e3)];
+    const local = new Date(t + KHI);
+    day.bookings++;
+    heat[local.getUTCDay()][local.getUTCHours()]++;
+    const h = halls.get(r.unitId);
+    if (h) h.bookings++;
+    if (r.status === "confirmed") { status.confirmed++; revenue += r.price; day.revenue += r.price; if (h) h.revenue += r.price; }
+    else { status.awaiting++; awaitingValue += r.price; }
+  }
+  const count = status.confirmed + status.awaiting;
+  return c.json({
+    days, series, heat, halls: [...halls.values()], status,
+    totals: { revenue, bookings: count, avg: status.confirmed ? Math.round(revenue / status.confirmed) : 0, awaitingValue, cancelled: status.cancelled },
+  });
 });

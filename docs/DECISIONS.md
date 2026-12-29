@@ -96,3 +96,5 @@ Newest at the bottom. One line each: decision, then why.
 - Venue site customization is the Simple level: logo, tagline, brand color (light theme only; dark keeps the agreed look), cover photo, sections on/off, announcement banner, links. A fuller builder is out of scope for the pitch.
 - Navigation: tabs (Home, Search, Bookings, Venues for owners, Account) at the bottom on phones and rounded tabs on desktop. Booking flow pages hide the tab bar and show back and home.
 - Creating a venue keeps a draft in the browser until it is submitted.
+
+- 2026-12-29: Brand color option removed (one light design, one dark design for every venue site). Dashboard gets an Insights tab with charts (SVG, no chart library, free-tier friendly).

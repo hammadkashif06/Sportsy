@@ -65,3 +65,9 @@ Screens 2 and 3 and the booking APIs are pushed but NOT yet tested against the l
 - R2 permission not granted to the Cloudflare connector yet. Add it when photos are built.
 - No custom domain yet. Wildcard subdomain routing can only be tested once a domain is on Cloudflare.
 - Free-plan limits: see `CLAUDE.md`.
+
+
+## 2026-12-29 (round 3)
+- Removed the brand color option (UI, API, CSS) at Hammad's request.
+- Dashboard "Insights" tab: revenue/bookings per day bars (7/30/90 days, table view), busiest days and hours heatmap, per-hall bars, status split. API: `GET /api/owner/venues/:slug/insights`. Charts in `web/src/components/charts.tsx`, colors are `--viz-*` / `--heat-*` tokens in `index.css`.
+- Still to check: dashboard, account, date and time screens for compactness.

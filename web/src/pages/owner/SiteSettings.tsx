@@ -6,11 +6,10 @@ import { Card, Chip, PageFrame, fieldClass } from "@/components/PageFrame";
 import { resize } from "@/lib/image";
 
 interface Site {
-  name: string; slug: string; tagline: string; accent: string; coverPhotoId: string | null; logoPhotoId: string | null;
+  name: string; slug: string; tagline: string; coverPhotoId: string | null; logoPhotoId: string | null;
   banner: { on: boolean; text: string }; links: { instagram: string; facebook: string; website: string };
   sections: Record<string, boolean>; photos: string[];
 }
-const COLORS = [["#1D4A35", "Green"], ["#1F4E79", "Blue"], ["#7A1F2B", "Maroon"], ["#4B2E83", "Purple"], ["#0F5E63", "Teal"], ["#2B2B2B", "Charcoal"]];
 const SECTIONS: [string, string, string][] = [
   ["about", "About", "The description of your venue"], ["halls", "Halls or pitches", "A tab with details for each one"], ["gallery", "Photos", "A tab with all venue photos"],
   ["prices", "Prices", "Show prices on the page"], ["hours", "Opening hours", "Show the weekly hours"], ["contact", "Contact", "Phone, WhatsApp, address, how to pay"],
@@ -62,13 +61,6 @@ export function SiteSettings() {
               <input ref={file} type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { try { setLogo(await resize(f, 256, 80000)); setRmLogo(false); setSaved(false); } catch { /* ignore */ } } e.target.value = ""; }} />
             </div>
             <label className="block text-sm font-medium">Tagline<input className={fieldClass} value={s.tagline} maxLength={100} placeholder="e.g. Karachi's best box cricket" onChange={(e) => upd({ tagline: e.target.value })} /></label>
-            <div>
-              <p className="text-sm font-medium">Brand color</p>
-              <div className="mt-2 flex flex-wrap gap-2.5">
-                {COLORS.map(([c, n]) => <button key={c} type="button" aria-label={n} aria-pressed={(s.accent || COLORS[0][0]) === c} onClick={() => upd({ accent: c })} className={`h-9 w-9 rounded-full border-2 ${(s.accent || COLORS[0][0]) === c ? "border-fg" : "border-transparent"}`} style={{ background: c }} />)}
-              </div>
-              <p className="mt-1.5 text-xs text-muted">Used on the light theme. The dark theme keeps its standard look.</p>
-            </div>
             {s.photos.length > 1 && (
               <div>
                 <p className="text-sm font-medium">Cover photo</p>
