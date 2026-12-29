@@ -77,3 +77,8 @@ Screens 2 and 3 and the booking APIs are pushed but NOT yet tested against the l
 - Page transition removed (it did not match the tab slide). Base font 14px (15px desktop), smaller buttons, inputs, cards, chips, headings.
 - Dashboard: compact stat tiles, sliding Bookings/Insights/Team tabs, filter chips and Block time on one row.
 - Calendar fill rings no longer count your own booking when changing a booking (`exclude` on availability API).
+
+## 2026-12-30
+- Header is one rounded bar (logo, tabs, theme, account), sticky. Tab pages have no title row; phones show logo + theme toggle.
+- Insights: heatmap shows every opening hour (API returns `openHours`), donut charts for booking status and revenue by hall, table view fixed, dark scrollbars.
+- Page transitions fully removed (only the theme ink transition remains).

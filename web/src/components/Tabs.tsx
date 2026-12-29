@@ -50,12 +50,12 @@ export function TopTabs() {
   const { pathname } = useLocation();
   const tabs = useTabs();
   return (
-    <nav aria-label="Main" className="hidden rounded-full border border-line bg-card/60 p-0.5 backdrop-blur lg:flex">
+    <nav aria-label="Main" className="hidden gap-0.5 lg:flex">
       {tabs.map(({ to, label, Icon, match }) => {
         const on = match(pathname);
         return (
           <Link key={to} to={to} aria-current={on ? "page" : undefined} className={`relative flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium ${on ? "text-fg" : "text-muted hover:text-fg"}`}>
-            {on && <motion.span layoutId="top-pill" transition={spring} className="absolute inset-0 rounded-full border border-line bg-bg/80 shadow-sm" />}
+            {on && <motion.span layoutId="top-pill" transition={spring} className="absolute inset-0 rounded-full border border-line bg-bg shadow-sm" />}
             <Icon size={15} className="relative" /><span className="relative">{label}</span>
           </Link>
         );

@@ -53,6 +53,7 @@ html { font-size: 14px; }
   --heat-0: #EFEADD; --heat-1: #CFE5D8; --heat-2: #9FCDB1; --heat-3: #5FAE83; --heat-4: #2F7D57; --heat-5: #1D4A35;
 }
 .dark {
+  color-scheme: dark;
   --viz-bar: #34D399; --viz-grid: #2A2A2C; --viz-axis: #7A7A7F;
   --viz-1: #338ced; --viz-2: #e76624; --viz-3: #00a888; --viz-4: #d28e05;
   --viz-ok: #0aac23; --viz-wait: #d28e05; --viz-off: #5C5C60;

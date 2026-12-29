@@ -547,8 +547,13 @@ manage.get("/api/owner/venues/:slug/insights", async (c) => {
     else { status.awaiting++; awaitingValue += r.price; }
   }
   const count = status.confirmed + status.awaiting;
+  const oh = await a.db.select({ o: openingHours.opensAt, c: openingHours.closesAt }).from(openingHours).where(eq(openingHours.venueId, a.v.id));
+  const hh = (t: string) => Number(t.slice(0, 2)) + (Number(t.slice(3, 5)) > 0 && !t.startsWith("23:59") ? 1 : 0);
+  let hFrom = oh.length ? Math.min(...oh.map((x) => Number(x.o.slice(0, 2)))) : 8;
+  let hTo = oh.length ? Math.max(...oh.map((x) => (x.c.startsWith("23:59") ? 24 : hh(x.c)))) - 1 : 22;
+  for (const r of heat) r.forEach((v, h) => { if (v) { hFrom = Math.min(hFrom, h); hTo = Math.max(hTo, h); } });
   return c.json({
-    days, series, heat, halls: [...halls.values()], status,
+    days, series, heat, openHours: { from: hFrom, to: Math.max(hFrom, Math.min(23, hTo)) }, halls: [...halls.values()], status,
     totals: { revenue, bookings: count, avg: status.confirmed ? Math.round(revenue / status.confirmed) : 0, awaitingValue, cancelled: status.cancelled },
   });
 });

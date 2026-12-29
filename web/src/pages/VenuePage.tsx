@@ -103,7 +103,7 @@ export function VenuePage() {
 
               {tabs.length > 1 && <div className="mt-4 lg:mt-6"><SlideTabs id="venue-tabs" tabs={tabs} value={tab} onChange={setTab} /></div>}
 
-              <div key={tab} className="page-enter mt-5">
+              <div key={tab} className="mt-5">
                 {tab === "overview" && (
                   <div className="space-y-6">
                     {sec.about && venue.description && <section><h2 className="text-base font-semibold">About</h2><p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-muted">{venue.description}</p></section>}
@@ -139,7 +139,7 @@ export function VenuePage() {
                 {tab === "halls" && u && (
                   <div>
                     {venue.units.length > 1 && <SlideTabs id="hall-tabs" tabs={venue.units.map((x, i) => ({ id: String(i), label: x.name }))} value={String(hall)} onChange={(v) => setHall(Number(v))} />}
-                    <div key={u.id} className="page-enter mt-4 overflow-hidden rounded-2xl border border-line bg-card">
+                    <div key={u.id} className="mt-4 overflow-hidden rounded-2xl border border-line bg-card">
                       {u.photos.length > 0 && <div className="h-44 sm:h-56"><Gallery photos={u.photos} name={u.name} compact /></div>}
                       <div className="p-4">
                         <div className="flex items-start justify-between gap-3">

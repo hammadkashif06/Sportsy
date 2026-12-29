@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { BarChart3, CircleDollarSign, Clock, Receipt, Table2 } from "lucide-react";
 import { Card, Chip } from "@/components/PageFrame";
-import { BarChart, HallBars, Heatmap, StatusBar } from "@/components/charts";
+import { BarChart, compact, Donut, HallBars, Heatmap } from "@/components/charts";
 import { pkr } from "@/lib/api";
 
 interface Ins {
-  days: number; series: { d: string; bookings: number; revenue: number }[]; heat: number[][]; halls: { name: string; bookings: number; revenue: number }[];
+  days: number; openHours: { from: number; to: number }; series: { d: string; bookings: number; revenue: number }[]; heat: number[][]; halls: { name: string; bookings: number; revenue: number }[];
   status: { confirmed: number; awaiting: number; cancelled: number };
   totals: { revenue: number; bookings: number; avg: number; awaitingValue: number; cancelled: number };
 }
@@ -72,7 +72,7 @@ export function Insights({ slug }: { slug: string }) {
             </div>
             <div className="mt-4">
               {table ? (
-                <div className="max-h-64 overflow-auto"><table className="w-full text-sm"><thead className="sticky top-0 bg-card text-left text-muted"><tr><th className="py-1.5 font-medium">Day</th><th className="py-1.5 text-right font-medium">Bookings</th><th className="py-1.5 text-right font-medium">Revenue</th></tr></thead>
+                <div className="max-h-64 overflow-y-auto pr-1"><table className="w-full table-fixed text-sm"><thead className="sticky top-0 bg-card text-left text-muted"><tr><th className="w-1/2 py-1.5 font-medium">Day</th><th className="w-1/4 py-1.5 text-right font-medium">Bookings</th><th className="w-1/4 py-1.5 text-right font-medium">Revenue</th></tr></thead>
                   <tbody>{d.series.map((p) => <tr key={p.d} className="border-t border-line"><td className="py-1.5">{dateLabel(p.d, { weekday: "short", day: "numeric", month: "short" })}</td><td className="py-1.5 text-right">{p.bookings}</td><td className="py-1.5 text-right">{pkr(p.revenue)}</td></tr>)}</tbody></table></div>
               ) : <BarChart data={data} format={format} />}
             </div>
@@ -82,15 +82,28 @@ export function Insights({ slug }: { slug: string }) {
             <Card>
               <h2 className="text-base font-semibold">Busiest days and hours</h2>
               <p className="mb-3 mt-0.5 text-sm text-muted">When bookings start. Darker means busier.</p>
-              <Heatmap grid={d.heat} hourLabel={hour} />
+              <Heatmap grid={d.heat} hourLabel={hour} from={d.openHours.from} to={d.openHours.to} />
             </Card>
             <Card>
-              <h2 className="text-base font-semibold">{halls.length > 1 ? "By hall" : "Booking status"}</h2>
-              <p className="mb-3 mt-0.5 text-sm text-muted">{halls.length > 1 ? "Revenue and bookings for each hall" : "Confirmed, waiting and cancelled"}</p>
-              {halls.length > 1 ? <HallBars rows={halls.map((h) => ({ name: h.name, value: h.revenue, sub: `${h.bookings} booking${h.bookings === 1 ? "" : "s"}` }))} format={pkr} /> : <StatusBar {...d.status} />}
+              <h2 className="text-base font-semibold">Booking status</h2>
+              <p className="mb-3 mt-0.5 text-sm text-muted">Share of all requests in this period</p>
+              <Donut center={String(d.status.confirmed + d.status.awaiting + d.status.cancelled)} sub="requests" slices={[
+                { label: "Confirmed", value: d.status.confirmed, color: "var(--viz-ok)", mark: "✓" },
+                { label: "Awaiting payment", value: d.status.awaiting, color: "var(--viz-wait)", mark: "…" },
+                { label: "Cancelled or expired", value: d.status.cancelled, color: "var(--viz-off)", mark: "×" },
+              ]} />
             </Card>
           </div>
-          {halls.length > 1 && <Card><h2 className="text-base font-semibold">Booking status</h2><p className="mb-3 mt-0.5 text-sm text-muted">Confirmed, waiting and cancelled</p><StatusBar {...d.status} /></Card>}
+          {halls.length > 1 && (
+            <Card>
+              <h2 className="text-base font-semibold">By hall</h2>
+              <p className="mb-3 mt-0.5 text-sm text-muted">Revenue share and bookings for each hall</p>
+              <div className="grid gap-5 md:grid-cols-2 md:items-center">
+                <Donut center={`Rs ${compact(d.totals.revenue)}`} sub="revenue" fmt={pkr} slices={halls.map((h, i) => ({ label: h.name, value: h.revenue, color: `var(--viz-${(i % 4) + 1})` }))} />
+                <HallBars rows={halls.map((h) => ({ name: h.name, value: h.bookings, sub: pkr(h.revenue) }))} format={(n) => `${n} booking${n === 1 ? "" : "s"}`} />
+              </div>
+            </Card>
+          )}
         </>
       )}
     </div>
